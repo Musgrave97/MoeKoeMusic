@@ -1,9 +1,13 @@
 <template>
-    <div class="detail-page">
+    <div class="detail-page" :class="{ 'dl-compact': compactHeader }">
         <div class="header detail-sliver-header" :style="headerStyle">
             <CommonSkeleton v-if="loading" variant="detail-header" />
             <template v-else>
                 <img class="cover-art" :style="coverStyle" :src="`./assets/images/local.png`" />
+            <button v-if="deepLibrary" class="dl-disclose" type="button" @click="toggleDetails"
+                :aria-expanded="!compactHeader" :title="compactHeader ? '展开详情' : '收起详情'">
+                <i class="fas" :class="compactHeader ? 'fa-chevron-down' : 'fa-chevron-up'"></i>
+            </button>
             <div class="info" :style="infoStyle">
                 <h1 class="title" :style="titleStyle">本地音乐</h1>
                 <div class="expanded-info" :style="detailsStyle">
@@ -55,13 +59,22 @@
         <div class="detail-sliver-spacer" :style="spacerStyle"></div>
 
         <!-- 导航按钮 -->
-        <i class="location-arrow fas fa-crosshairs" @click="scrollToItem" title="当前播放歌曲"></i>
+        <i v-if="!deepLibrary" class="location-arrow fas fa-crosshairs" @click="scrollToItem" title="当前播放歌曲"></i>
 
         <!-- 歌曲列表 -->
         <div class="track-list-container" v-if="!loading">
             <div class="track-list-header" :style="listHeaderStyle">
-                <h2 class="track-list-title" :style="listTitleStyle"><span>本地歌曲</span> ( {{ filteredTracks.length }} )</h2>
+                <h2 class="track-list-title" :style="listTitleStyle">
+                    <span>本地歌曲</span> ( {{ filteredTracks.length }} )
+                    <small v-if="compactHeader && currentFolder" class="dl-folder" :title="currentFolder.name">
+                        <i class="fas fa-folder"></i> {{ currentFolder.name }}
+                    </small>
+                </h2>
                 <div class="track-list-actions">
+                    <button v-if="deepLibrary" class="dl-locate" type="button"
+                        title="定位当前歌曲" @click="scrollToItem">
+                        <i class="fas fa-crosshairs"></i>
+                    </button>
                     <div class="batch-action-container">
                         <button class="batch-action-btn" @click="toggleBatchSelection"
                             :class="{ 'active': batchSelectionMode }">
@@ -123,7 +136,7 @@
                         <div class="track-number" v-else>{{ index + 1 }}</div>
 
                         <!-- 网格模式封面 -->
-                        <div class="track-cover" v-if="listMode === 'grid'">
+                        <div class="track-cover" v-if="deepLibrary || listMode === 'grid'">
                             <img :src="item.cover || DEFAULT_COVER" alt="Cover" @error="handleCoverError(item, $event)">
                             <div class="track-cover-overlay"
                                 :class="{ 'playing': props.playerControl?.currentSong.name == item.name }">
@@ -246,6 +259,10 @@ const isAllSelected = computed(() => {
 });
 
 const {
+    deepLibrary,
+    compactHeader,
+    toggleDetails,
+    scrollToTrack,
     headerStyle,
     spacerStyle,
     coverStyle,
@@ -1003,14 +1020,8 @@ const scrollToTrackIndex = async (index) => {
     const scrollerElement = recycleScrollerRef.value?.$el;
     if (!scrollContainer || !scrollerElement) return;
 
-    const targetIndex = Math.max(0, index - 5);
     const itemSize = listMode.value === 'list' ? 50 : 70;
-    const offsetTop = scrollContainer.scrollTop + scrollerElement.getBoundingClientRect().top - scrollContainer.getBoundingClientRect().top;
-
-    scrollContainer.scrollTo({
-        top: Math.max(0, offsetTop + targetIndex * itemSize),
-        behavior: 'smooth'
-    });
+    scrollToTrack(scrollContainer, scrollerElement, index, itemSize);
 };
 
 const scrollToItem = async () => {
