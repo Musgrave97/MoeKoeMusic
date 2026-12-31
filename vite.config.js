@@ -3,7 +3,30 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { VitePWA } from '@unplugin-pwa/vite';
 
+// 只把应用自己声明的文字尺寸换算为 rem。间距、封面和虚拟列表行高仍用原单位。
+// 采用根字号后，异步加载的页面、弹窗和输入框也能与主窗口同步，不依赖运行时遍历。
+const textUnits = {
+  postcssPlugin: 'moekoe-text-units',
+  Once(root) {
+    root.walkDecls(/^(?:font-size|font)$/, decl => {
+      const file = decl.source?.input.file?.replaceAll('\\', '/') || '';
+      if (!file.includes('/src/') || file.includes('/node_modules/')) return;
+      if (decl.prop === 'font') {
+        // 简写中的第二个长度可能是行高。只替换字号，图标字体由图标库管理。
+        if (!decl.value.includes('Font Awesome')) {
+          decl.value = decl.value.replace(/(\d*\.?\d+)px\b/, (_, px) => `${Number(px) / 16}rem`);
+        }
+        return;
+      }
+      decl.value = decl.value.replace(/(\d*\.?\d+)px\b/g, (_, px) => `${Number(px) / 16}rem`);
+    });
+  }
+};
+
 export default defineConfig({
+  css: {
+    postcss: { plugins: [textUnits] }
+  },
   plugins: [
     vue(),
     VitePWA({
