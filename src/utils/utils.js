@@ -137,11 +137,15 @@ export const getProfileBgColor = (src, tone = 0.52) => new Promise((resolve, rej
     image.src = src;
 });
 
-export const formatMilliseconds = (time) => {
+export const formatMilliseconds = (time, compact = false) => {
     const milliseconds = time > 3600 ? time : time * 1000;
     const totalSeconds = Math.floor(milliseconds / 1000);
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = totalSeconds % 60;
+    if (compact) {
+        if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) return '–';
+        return [minutes, seconds].map(n => String(n).padStart(2, '0')).join(':');
+    }
     return `${minutes}分${seconds}秒`;
 };
 
@@ -225,7 +229,7 @@ export const setTheme = (theme) => {
     }
 
     const applyTheme = (isDark) => {
-        if (isDark) {
+        if (isDark || html.classList.contains('deep-library')) {
             html.classList.add('dark');
         } else {
             html.classList.remove('dark');
