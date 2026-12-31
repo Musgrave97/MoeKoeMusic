@@ -4,6 +4,7 @@
     <main
         ref="mainScrollRef"
         class="app-main-scroll"
+        :data-page="route.name"
         :class="{ 'side-navigation-main-content': navigationMode === 'side', collapsed: sidebarCollapsed }"
         @scroll="handleMainScroll"
     >
@@ -39,7 +40,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
+import { provide, ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
 import Header from "@/components/Header.vue";
 import SidebarNavigation from "@/components/SidebarNavigation.vue";
@@ -47,11 +48,28 @@ import PlayerControl from "@/components/PlayerControl.vue";
 import OnboardingGuide from "@/components/OnboardingGuide.vue";
 import { setTheme, applyColorTheme, applyCustomFont } from '../utils/utils';
 
+import '@/assets/deep-library/shell.css';
+import '@/assets/deep-library/home.css';
+import '@/assets/deep-library/lists.css';
+import '@/assets/deep-library/player.css';
+import '@/assets/deep-library/browse.css';
+
 const route = useRoute();
+const libraryKey = 'moekoe:deep-library';
+const deepLibrary = ref(localStorage.getItem(libraryKey) !== 'off');
+provide('deepLibrary', deepLibrary);
+
+const applyLibraryTheme = (active) => {
+    const root = document.documentElement;
+    root.classList.toggle('deep-library', active);
+    const theme = localStorage.getItem('theme');
+    if (theme) setTheme(theme);
+    else root.classList.toggle('dark', active);
+};
 const playerControl = ref(null);
 const mainScrollRef = ref(null);
 const isOnline = ref(navigator.onLine);
-const navigationMode = ref('top');
+const navigationMode = ref(deepLibrary.value ? 'side' : 'top');
 const sidebarCollapsed = ref(localStorage.getItem('sidebarCollapsed') === '1');
 const playerBarLayout = ref('full');
 const isPageRouteEntering = ref(false);
@@ -89,7 +107,7 @@ const handleNetworkChange = (online) => {
 const handleOnline = () => handleNetworkChange(true);
 const handleOffline = () => handleNetworkChange(false);
 const loadNavigationMode = (settings = JSON.parse(localStorage.getItem('settings')) || {}) => {
-    navigationMode.value = settings.navigationMode === 'side' ? 'side' : 'top';
+    navigationMode.value = deepLibrary.value || settings.navigationMode === 'side' ? 'side' : 'top';
     playerBarLayout.value = settings.playerBarLayout === 'content' ? 'content' : 'full';
     applyPlayerBarLayout();
 };
@@ -103,8 +121,17 @@ const handleSidebarCollapseChange = (event) => {
 const applyPlayerBarLayout = () => {
     const enabled = navigationMode.value === 'side' && playerBarLayout.value === 'content';
     document.body.classList.toggle('player-bar-content-layout', enabled);
-    document.documentElement.style.setProperty('--side-navigation-width', sidebarCollapsed.value ? '64px' : '226px');
+    const expandedWidth = deepLibrary.value ? '204px' : '226px';
+    document.documentElement.style.setProperty('--side-navigation-width', sidebarCollapsed.value ? '64px' : expandedWidth);
 };
+
+// 界面预设只覆盖显示效果，退出后重新读取用户原来的导航、主题和颜色。
+provide('toggleDeepLibrary', () => {
+    deepLibrary.value = !deepLibrary.value;
+    localStorage.setItem(libraryKey, deepLibrary.value ? 'on' : 'off');
+    applyLibraryTheme(deepLibrary.value);
+    loadNavigationMode();
+});
 
 const shouldCacheRoute = (currentRoute) => cacheableRouteNames.has(String(currentRoute?.name || ''));
 
@@ -159,10 +186,7 @@ onMounted(() => {
         applyCustomFont(savedConfig.font || '');
     }
     loadNavigationMode(savedConfig || {});
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme) {
-        setTheme(savedTheme);
-    }
+    applyLibraryTheme(deepLibrary.value);
 
     // 添加网络状态监听
     window.addEventListener('online', handleOnline);
@@ -186,6 +210,7 @@ onUnmounted(() => {
     window.removeEventListener('sidebar-collapse-change', handleSidebarCollapseChange);
     document.body.classList.remove('player-bar-content-layout');
     document.documentElement.style.removeProperty('--side-navigation-width');
+    if (deepLibrary.value) applyLibraryTheme(false);
 });
 </script>
 
