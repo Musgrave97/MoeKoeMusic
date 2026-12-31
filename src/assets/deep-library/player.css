@@ -4,7 +4,7 @@
 /* 底栏按自身宽度排布。侧栏折叠和「右侧对齐」仍由 HomeLayout 控制。 */
 html.deep-library body .player-container {
     --dl-deck: clamp(204px, 100% - 548px, min(38%, 610px));
-    --dl-clock: 45px;
+    --dl-clock: 54px;
     container: dl-player / inline-size;
     box-sizing: border-box;
     height: 82px;
@@ -194,9 +194,9 @@ html.deep-library :is(.extra-btn, .like-btn):not(.active) > .fa-heart {
 html.deep-library .player-container[data-elapsed]::before,
 html.deep-library .player-container[data-duration]::after {
     position: absolute;
-    bottom: 14px;
+    bottom: 12px;
     font-size: 12px;
-    line-height: 16px;
+    line-height: 20px;
     color: var(--dl-muted);
     font-variant-numeric: tabular-nums;
     pointer-events: none;
@@ -653,14 +653,14 @@ html.deep-library .lyrics-screen .album-art-large > img:last-child {
 }
 
 html.deep-library .lyrics-screen .song-details .song-title {
-    font-size: clamp(20px, 2.2vw, 30px);
+    font-size: clamp(20px, 2.75vw, 30px);
     color: var(--dl-text);
     letter-spacing: .01em;
 }
 
 html.deep-library .lyrics-screen .song-details .artist {
     color: #c7d8e1;
-    font-size: clamp(14px, 1.28vw, 17px);
+    font-size: clamp(14px, 1.6vw, 17px);
 }
 
 html.deep-library .lyrics-screen .progress-bar-container .progress-bar {
@@ -707,7 +707,7 @@ html.deep-library .lyrics-screen #lyrics .line:hover {
 html.deep-library .lyrics-screen .no-lyrics {
     color: var(--dl-muted);
     text-align: center;
-    font-size: clamp(17px, 2vw, 25px);
+    font-size: clamp(17px, 2.5vw, 25px);
 }
 
 html.deep-library .lyrics-screen .fullscreen-lyrics-settings .settings-panel {
@@ -750,3 +750,46 @@ html.deep-library :is(.player-container, .lyrics-screen, .queue-popup) :focus-vi
         transform: none !important;
     }
 }
+
+/* 内联字号仍由歌词设置管理。在文字层应用倍率，单行、多行和音译保留相对大小。 */
+#lyrics-container #lyrics .line { font-size: 1.25em; }
+#lyrics-container #lyrics .line.romanized { font-size: 1.125em; }
+/* 桌面歌词在独立窗口里。给两行原文/译文平分可用高度，按用户设置和窗口大小重排。 */
+html .lyrics-container .lyrics-panel {
+    padding-block: clamp(1px, 10vh - 12px, 8px);
+}
+.lyrics-container .lyrics-panel .controls-overlay {
+    flex-basis: 34px;
+    height: 34px;
+}
+.lyrics-container .controls-overlay .controls-wrapper:not(.locked-controls) { padding-block: 1px; }
+.lyrics-container .lyrics-panel .lyrics-content-wrapper {
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+}
+.lyrics-container .lyrics-content-wrapper .lyrics-line {
+    flex: none;
+    max-width: 100%;
+    overflow: clip visible;
+}
+.lyrics-container .lyrics-content-wrapper .lyrics-content {
+    display: block;
+    width: max-content;
+    margin-block: 0;
+    font-size: min(1.25em, 90cqh);
+    line-height: 1.05;
+}
+.lyrics-container .lyrics-content-wrapper:has(.lyrics-line + .lyrics-line) .lyrics-content {
+    font-size: min(1.25em, 47.5cqh);
+}
+/* 行盒按双行高度排版，字形绘制区上下留白，保留英文下伸部和高亮对齐。 */
+.lyrics-container .lyrics-content .lyrics-text {
+    display: block;
+    height: 1.05em;
+}
+.lyrics-container .lyrics-content .lyrics-layer {
+    line-height: 1.4;
+    top: -0.25em;
+}
+.lyrics-container .lyrics-content-wrapper .nolyrics { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
