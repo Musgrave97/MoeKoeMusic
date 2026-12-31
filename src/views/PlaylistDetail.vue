@@ -1,5 +1,5 @@
 <template>
-    <div class="detail-page">
+    <div class="detail-page" :class="{ 'dl-compact': compactHeader }">
         <!-- 头部信息区域 -->
         <div class="header detail-sliver-header" :style="headerStyle">
             <CommonSkeleton v-if="loading" variant="detail-header" :avatar="isArtist" />
@@ -7,6 +7,10 @@
             <img class="cover-art" :class="isArtist ? 'artist-avatar' : ''" :data-playlist-id="detail.listid || null"
                 :style="coverStyle"
                 :src="isArtist ? ($getCover(detail.sizable_avatar, 480)) : (detail.pic ? $getCover(detail.pic, 480) : './assets/images/live.png')" />
+            <button v-if="deepLibrary" class="dl-disclose" type="button" @click="toggleDetails"
+                :aria-expanded="!compactHeader" :title="compactHeader ? '展开详情' : '收起详情'">
+                <i class="fas" :class="compactHeader ? 'fa-chevron-down' : 'fa-chevron-up'"></i>
+            </button>
             <div class="info" :style="infoStyle">
                 <h1 class="title" :style="titleStyle">{{ isArtist ? detail.author_name : detail.name }}</h1>
                 <div class="expanded-info" :style="detailsStyle">
@@ -83,13 +87,17 @@
         <div class="detail-sliver-spacer" :style="spacerStyle"></div>
 
         <!-- 导航按钮 -->
-        <i class="location-arrow fas fa-crosshairs" @click="scrollToItem" :title="t('dang-qian-bo-fang-ge-qu')"></i>
+        <i v-if="!deepLibrary" class="location-arrow fas fa-crosshairs" @click="scrollToItem" :title="t('dang-qian-bo-fang-ge-qu')"></i>
 
         <!-- 歌曲列表 -->
         <div class="track-list-container">
             <div class="track-list-header" :style="listHeaderStyle">
                 <h2 class="track-list-title" :style="listTitleStyle"><span>{{ $t('ge-qu-lie-biao') }}</span> ( {{ displayTrackCount }} )</h2>
                 <div class="track-list-actions">
+                    <button v-if="deepLibrary" class="dl-locate" type="button"
+                        title="定位当前歌曲" @click="scrollToItem">
+                        <i class="fas fa-crosshairs"></i>
+                    </button>
                     <div class="batch-action-container">
                         <button class="batch-action-btn" @click="toggleBatchSelection"
                             :class="{ 'active': batchSelectionMode }">
@@ -178,7 +186,7 @@
                         </div>
 
                         <!-- 网格模式封面 -->
-                        <div class="track-cover" v-if="viewMode === 'grid'">
+                        <div class="track-cover" v-if="deepLibrary || viewMode === 'grid'">
                             <img :src="item.cover || './assets/images/ico.png'" alt="Cover">
                             <div class="track-cover-overlay">
                                 <i
@@ -206,7 +214,7 @@
                         <div class="track-timelen">
                             <button v-if="props.playerControl?.currentSong.hash == item.hash && viewMode === 'list'"
                                 class="queue-play-btn fas fa-music"></button>
-                            {{ $formatMilliseconds(item.timelen) }}
+                            {{ $formatMilliseconds(item.timelen, deepLibrary) }}
                         </div>
                         </div>
                         </template>
@@ -336,6 +344,10 @@ const props = defineProps({
 });
 
 const {
+    deepLibrary,
+    compactHeader,
+    toggleDetails,
+    scrollToTrack,
     headerStyle,
     spacerStyle,
     coverStyle,
@@ -873,14 +885,8 @@ const scrollToTrackIndex = async (index) => {
     const scrollerElement = recycleScrollerRef.value?.$el;
     if (!scrollContainer || !scrollerElement) return;
 
-    const targetIndex = Math.max(0, index - 5);
     const itemSize = viewMode.value === 'list' ? 50 : 70;
-    const offsetTop = scrollContainer.scrollTop + scrollerElement.getBoundingClientRect().top - scrollContainer.getBoundingClientRect().top;
-
-    scrollContainer.scrollTo({
-        top: Math.max(0, offsetTop + targetIndex * itemSize),
-        behavior: 'smooth'
-    });
+    scrollToTrack(scrollContainer, scrollerElement, index, itemSize);
 };
 
 // 滚动到当前播放歌曲
