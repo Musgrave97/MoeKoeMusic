@@ -2,7 +2,9 @@
     <div class="settings-page">
         <div class="settings-sidebar">
             <div v-for="(section, sectionIndex) in settingSections" :key="sectionIndex" class="sidebar-item"
-                :class="{ active: activeTab === sectionIndex }" @click="activeTab = sectionIndex">
+                :class="{ active: activeTab === sectionIndex }" @click="activeTab = sectionIndex"
+                role="button" tabindex="0" :aria-pressed="activeTab === sectionIndex"
+                @keydown.enter.prevent="activeTab = sectionIndex" @keydown.space.prevent="activeTab = sectionIndex">
                 <i :class="section.icon"></i>
                 <span>{{ section.title }}</span>
             </div>
@@ -14,6 +16,18 @@
                 <h3>{{ section.title }}</h3>
                 <ExtensionManager v-if="section.title === t('cha-jian')" />
                 <div v-else class="settings-cards">
+                    <button v-if="sectionIndex === 0" type="button" class="setting-card deep-library-switch"
+                        role="switch" :aria-checked="deepLibrary" aria-label="深海资料库" @click="toggleDeepLibrary">
+                        <span class="setting-card-header">
+                            <span class="setting-card-title"><i class="fas fa-water"></i> 深海资料库</span>
+                        </span>
+                        <span class="setting-card-value">
+                            <span>{{ deepLibrary ? '开启中 · 切回原版' : '启用深色侧栏' }}</span>
+                            <span class="setting-switch" :class="{ active: deepLibrary }">
+                                <span class="setting-switch-thumb"></span>
+                            </span>
+                        </span>
+                    </button>
                     <div v-for="(item, itemIndex) in getVisibleItems(section)" :key="itemIndex" class="setting-card"
                         :class="{ 'setting-card--toggle': isToggleItem(item) }" @click.stop="handleCardClick(item)">
                         <div class="setting-card-header">
@@ -254,7 +268,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, getCurrentInstance, onUnmounted, reactive, computed } from 'vue';
+import { inject, ref, onMounted, getCurrentInstance, onUnmounted, reactive, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { MoeAuthStore } from '../stores/store';
@@ -461,7 +475,12 @@ const getSettingItem = (key) => {
     return null;
 };
 
-const getVisibleItems = (section) => section.items.filter(item => !item.hidden && !getUnavailableSettingText(item));
+const deepLibrary = inject('deepLibrary', ref(false));
+const toggleDeepLibrary = inject('toggleDeepLibrary');
+const presetKeys = new Set(['themeColor', 'theme', 'navigationMode']);
+const getVisibleItems = (section) => section.items.filter(item =>
+    !item.hidden && !getUnavailableSettingText(item) && !(deepLibrary.value && presetKeys.has(item.key))
+);
 
 const isToggleItem = (item) => {
     if (!item?.options || item.options.length !== 2) return false;
