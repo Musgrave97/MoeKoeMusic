@@ -1,0 +1,752 @@
+/* 深海资料库 · 主窗播放栏、队列与全屏歌词。
+   只读 Vue 现有状态与时间。保留进度条的命中区域、弹层、键盘焦点及原生事件。 */
+
+/* 底栏按自身宽度排布。侧栏折叠和「右侧对齐」仍由 HomeLayout 控制。 */
+html.deep-library body .player-container {
+    --dl-deck: clamp(204px, 100% - 548px, min(38%, 610px));
+    --dl-clock: 45px;
+    container: dl-player / inline-size;
+    box-sizing: border-box;
+    height: 82px;
+    background-color: #0d1c22 !important;
+    border-top: 1px solid var(--dl-line) !important;
+    box-shadow: 0 -4px 18px #04101614;
+    backdrop-filter: none;
+}
+
+html.deep-library .player-container > .player-bar {
+    --dl-gutter: clamp(12px, 2.8cqi, 44px);
+    --dl-art: clamp(42px, 4.4cqi, 50px);
+    --dl-title-gap: clamp(8px, 1.15cqi, 14px);
+    --dl-mode-x: clamp(86px, 11.75cqi, 108px);
+    box-sizing: border-box;
+    height: 100%;
+    max-width: none;
+    padding: 0;
+}
+
+html.deep-library .player-bar .album-art {
+    flex: none;
+    width: var(--dl-art);
+    height: var(--dl-art);
+    margin: 0 var(--dl-title-gap) 0 var(--dl-gutter);
+    border-radius: 8px;
+    background: var(--dl-raised);
+    outline: 1px solid var(--dl-line);
+    outline-offset: -1px;
+}
+
+html.deep-library .player-bar .album-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+}
+
+html.deep-library .player-bar .album-art > i {
+    color: var(--dl-muted);
+    font-size: 17px;
+}
+
+/* 只截断标题与歌手。保留音质菜单的可见溢出和操作范围。 */
+html.deep-library .player-bar .song-info {
+    anchor-name: --dl-current-song;
+    flex: 0 1 auto;
+    width: max-content;
+    max-width: calc((100% - var(--dl-deck)) / 2 - var(--dl-gutter) - var(--dl-art) - var(--dl-title-gap) - 44px);
+    margin: 0;
+    line-height: 1.4;
+}
+
+html.deep-library .player-bar .song-title-row {
+    max-width: 100%;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+html.deep-library .player-bar .song-title-row .song-title {
+    font-size: 15px;
+    font-weight: 650;
+    color: var(--dl-text) !important;
+}
+
+html.deep-library .player-bar .artist {
+    color: var(--dl-muted);
+    font-size: 12px;
+}
+
+html.deep-library .player-bar .song-info :is(.song-title, .artist):hover,
+html.deep-library .lyrics-screen .song-details :is(.song-title, .artist):hover {
+    cursor: pointer;
+    color: var(--dl-accent) !important;
+}
+
+html.deep-library .player-bar .quality-menu-wrapper {
+    transform: none;
+    align-self: center;
+}
+
+html.deep-library .player-bar .quality-badge {
+    display: flex;
+    padding: 1px 5px;
+    white-space: nowrap;
+    border-radius: 5px;
+    color: var(--dl-accent);
+    border-color: #a4e6df52;
+    background: var(--dl-hover);
+}
+
+/* 与原生播放、暂停、静音状态同步。深色主题原有按钮颜色使用了 !important。 */
+html.deep-library :is(.player-container, .lyrics-screen) button:is(.control-btn, .extra-btn) {
+    flex: none;
+    color: var(--dl-button-ink, var(--dl-muted)) !important;
+    background-color: var(--dl-button-bg, transparent) !important;
+    font-size: 15px;
+    transition: background-color .16s ease, color .16s ease, transform .16s ease;
+}
+
+html.deep-library :is(.player-container, .lyrics-screen) button:is(.control-btn, .extra-btn):hover {
+    color: var(--dl-button-hover-ink, var(--dl-text)) !important;
+    background-color: var(--dl-button-hover-bg, var(--dl-hover)) !important;
+    transform: scale(1.04);
+}
+
+html.deep-library :is(.player-container, .lyrics-screen) button:is(.control-btn, .extra-btn):active {
+    transform: scale(.94);
+}
+
+html.deep-library :is(.controls, .player-controls) > .control-btn {
+    --dl-button-ink: var(--dl-text);
+}
+
+html.deep-library :is(.controls, .player-controls) > .control-btn:has(> :is(.fa-play, .fa-pause)) {
+    --dl-button-ink: var(--dl-bg);
+    --dl-button-bg: #f4fbfa;
+    --dl-button-hover-ink: var(--dl-bg);
+    --dl-button-hover-bg: var(--dl-accent);
+    box-shadow: 0 3px 10px #03101638;
+}
+
+html.deep-library :is(.controls, .player-controls) .control-btn > .fa-play {
+    margin-left: 2px;
+}
+
+html.deep-library .player-bar .controls {
+    position: absolute;
+    left: 50%;
+    top: 7px;
+    translate: -50% 0;
+    gap: clamp(10px, 1.4cqi, 18px);
+}
+
+html.deep-library .player-bar .controls .control-btn {
+    width: 36px;
+    height: 38px;
+}
+
+html.deep-library .player-bar .controls .control-btn:has(> :is(.fa-play, .fa-pause)) {
+    width: 38px;
+}
+
+html.deep-library .player-bar .extra-controls {
+    flex: none;
+    margin: 0 var(--dl-gutter) 0 auto;
+    gap: clamp(2px, .4cqi, 6px);
+}
+
+/* 模式和队列分列主控两侧。保留原按钮和 .extra-controls 盒子，供引导定位。 */
+html.deep-library .extra-controls > .playback-mode,
+html.deep-library .extra-controls > .extra-btn:has(> .fa-list) {
+    position: absolute;
+    top: 10px;
+}
+
+html.deep-library .extra-controls > .playback-mode {
+    left: calc(50% - var(--dl-mode-x) - 16px);
+}
+
+html.deep-library .extra-controls > .extra-btn:has(> .fa-list) {
+    right: calc(50% - var(--dl-mode-x) - 16px);
+}
+
+html.deep-library .extra-controls > .extra-btn:has(> .fa-heart) {
+    position: absolute;
+    top: 25px;
+    left: calc((100% - var(--dl-deck)) / 2 - 36px);
+    left: calc(anchor(--dl-current-song right) + 8px);
+}
+
+/* 原版没有对歌单收藏状态的持续绑定，珊瑚色只作真实选中或悬停反馈。 */
+html.deep-library :is(.extra-btn, .like-btn):has(> .fa-heart) {
+    --dl-button-hover-ink: var(--dl-heart);
+    --dl-button-hover-bg: #ff98861a;
+}
+
+html.deep-library :is(.extra-btn, .like-btn).active:has(> .fa-heart) {
+    --dl-button-ink: var(--dl-heart);
+}
+
+html.deep-library :is(.extra-btn, .like-btn):not(.active) > .fa-heart {
+    font-weight: 400;
+}
+
+/* 进度条与左右时间共享同一条中轴。时长由 Vue 提供，不在样式里推算。 */
+html.deep-library .player-container[data-elapsed]::before,
+html.deep-library .player-container[data-duration]::after {
+    position: absolute;
+    bottom: 14px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--dl-muted);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+}
+
+html.deep-library .player-container[data-elapsed]::before {
+    content: attr(data-elapsed);
+    right: calc(50% + var(--dl-deck) / 2 - var(--dl-clock) + 11px);
+}
+
+html.deep-library .player-container[data-duration]::after {
+    content: attr(data-duration);
+    left: calc(50% + var(--dl-deck) / 2 - var(--dl-clock) + 11px);
+}
+
+html.deep-library .player-container > .progress-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    translate: -50% 0;
+    width: calc(var(--dl-deck) - 2 * var(--dl-clock));
+}
+
+html.deep-library :is(.player-container, .lyrics-screen) .progress-bar {
+    height: 4px;
+    background-color: #bfdde036 !important;
+    border-radius: 4px;
+}
+
+html.deep-library :is(.player-container, .lyrics-screen) .progress {
+    background-color: #def7f4;
+    border-radius: inherit;
+    transition: none;
+}
+
+html.deep-library :is(.player-container, .lyrics-screen) .progress-handle {
+    width: 10px;
+    height: 10px;
+    border: 0;
+    background: #def7f4;
+    box-shadow: 0 0 0 1px #06171c3b;
+    opacity: 1;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+html.deep-library :is(.player-container, .lyrics-screen) .progress-bar:hover .progress-handle {
+    box-shadow: 0 0 0 4px #a4e6df2b;
+}
+
+html.deep-library :is(.player-container, .lyrics-screen) .time-tooltip {
+    top: -34px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    color: var(--dl-text);
+    background: var(--dl-raised);
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 2px 12px #0005;
+}
+
+/* 音量仍由原有滑块处理。可点击高度大于细轨，横坐标不加边距。 */
+html.deep-library .extra-controls .volume-control {
+    order: -1;
+    gap: 7px;
+    margin-right: 6px;
+}
+
+html.deep-library .extra-controls .volume-control > i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 30px;
+    color: var(--dl-muted);
+    font-size: 15px;
+}
+
+html.deep-library .extra-controls .volume-control > i:hover {
+    color: var(--dl-text);
+}
+
+html.deep-library .volume-control .volume-slider-wrap {
+    width: clamp(66px, 6.4cqi, 96px);
+}
+
+html.deep-library .volume-control .volume-slider {
+    width: 100%;
+    height: 24px;
+    overflow: visible;
+    background: transparent;
+}
+
+html.deep-library .volume-control .volume-slider::before,
+html.deep-library .volume-control .volume-slider .volume-progress {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    height: 4px;
+    border-radius: 3px;
+    background: var(--dl-muted);
+    pointer-events: none;
+}
+
+html.deep-library .volume-control .volume-slider::before {
+    width: 100%;
+    background: #bfdde02e;
+}
+
+html.deep-library .volume-control .volume-slider input[type="range"] {
+    position: absolute;
+    inset: 10px 0 auto;
+    margin: 0;
+    padding: 0;
+    height: 4px;
+}
+
+html.deep-library .volume-control .volume-slider input[type="range"]::-webkit-slider-thumb {
+    width: 8px;
+    height: 8px;
+    background: var(--dl-muted);
+}
+
+html.deep-library .volume-control:hover .volume-slider input[type="range"]::-webkit-slider-thumb {
+    background: var(--dl-text);
+}
+
+/* 窄窗且展开侧栏时，音量和其余小按钮上下排列，不隐藏按钮。 */
+@container dl-player (max-width: 754px) {
+    html.deep-library .player-container > .player-bar {
+        --dl-gutter: 12px;
+        --dl-title-gap: 8px;
+        --dl-mode-x: 84px;
+    }
+
+    html.deep-library .player-bar .extra-controls {
+        width: 142px;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 2px;
+    }
+
+    html.deep-library .extra-controls .volume-control {
+        flex-basis: 100%;
+        justify-content: center;
+        margin-right: 0;
+    }
+
+    html.deep-library .volume-control .volume-slider-wrap {
+        width: 98px;
+    }
+
+    html.deep-library .player-bar .song-title-row .song-title {
+        font-size: 14px;
+    }
+}
+
+/* 菜单沿用原开关与过渡。悬停跨越按钮和菜单间隙时保持命中。 */
+html.deep-library :is(.player-bar, .lyrics-screen) .player-menu {
+    padding: 5px;
+    color: var(--dl-text);
+    background: var(--dl-raised);
+    border: 1px solid #c1eaf022;
+    border-radius: 11px;
+    box-shadow: 0 10px 30px #02090f61;
+}
+
+html.deep-library :is(.player-bar, .lyrics-screen) .player-menu::before {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 10px;
+}
+
+html.deep-library :is(.player-bar, .lyrics-screen) .player-menu::after {
+    border-top-color: var(--dl-raised);
+}
+
+html.deep-library .player-menu .player-menu-item {
+    color: var(--dl-text);
+    padding: 7px 10px;
+    border-radius: 7px;
+}
+
+html.deep-library .player-menu .player-menu-item:not(.disabled):hover {
+    background: var(--dl-hover);
+}
+
+html.deep-library .player-menu .player-menu-item.active,
+html.deep-library .player-menu .player-menu-item.active:hover {
+    background: var(--dl-active);
+    color: var(--dl-accent);
+}
+
+html.deep-library .player-menu .player-menu-item.disabled {
+    color: var(--dl-muted);
+}
+
+html.deep-library :is(.playback-mode, .more-actions):has(> button:focus-visible, .player-menu:focus-within) > .player-menu {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+    transition-delay: 0s;
+}
+
+/* 主分支把收藏、分享等收在右端的更多菜单中，弹层右缘不能超出窗口。 */
+html.deep-library .extra-controls .more-actions > .player-menu {
+    left: auto;
+    right: -4px;
+    transform: translateY(4px);
+}
+
+html.deep-library .extra-controls .more-actions:is(:hover, .active, :focus-within) > .player-menu {
+    transform: translateY(0);
+}
+
+html.deep-library .extra-controls .more-actions > .player-menu::after {
+    left: calc(100% - 20px);
+}
+
+/* 队列沿用 50px 虚拟行高。只让列表滚动，保持标题和清空按钮可见。 */
+html.deep-library body .queue-popup {
+    position: fixed;
+    z-index: 97;
+    right: clamp(14px, 2.8vw, 42px);
+    bottom: 96px;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: min(366px, 100vw - 28px);
+    max-height: min(474px, 100vh - 180px);
+    padding: 10px;
+    overflow: hidden;
+    border: 1px solid #c1eaf024;
+    border-radius: 16px;
+    background: var(--dl-panel);
+    color: var(--dl-text);
+    box-shadow: 0 16px 44px #02080c73;
+}
+
+html.deep-library .queue-popup .queue-header {
+    margin: 0 0 5px;
+    padding: 4px 6px 10px 10px;
+    border-bottom: 1px solid var(--dl-line);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+html.deep-library .queue-popup .queue-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    color: var(--dl-muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+html.deep-library .queue-header h3 span {
+    font-size: 16px;
+    color: var(--dl-text);
+}
+
+html.deep-library .queue-popup .queue-list {
+    flex: 0 1 400px;
+    min-height: 0;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #b6d9df40 transparent;
+}
+
+html.deep-library .queue-popup .queue-item {
+    box-sizing: border-box;
+    height: 50px;
+    padding-inline: 10px 5px;
+    gap: 10px;
+    border: 0;
+    border-radius: 8px;
+    transition: background-color .14s ease;
+}
+
+html.deep-library .queue-popup .queue-item:hover {
+    background: var(--dl-hover);
+}
+
+html.deep-library .queue-popup .queue-item.playing {
+    background: var(--dl-active);
+}
+
+html.deep-library .queue-popup .queue-song-info {
+    min-width: 0;
+    flex: 1;
+    gap: 2px;
+    line-height: 1.3;
+}
+
+html.deep-library .queue-popup .queue-song-title {
+    width: auto;
+    font-size: 14px;
+    font-weight: 550;
+}
+
+html.deep-library .queue-popup .queue-artist {
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: var(--dl-muted);
+}
+
+html.deep-library .queue-popup :is(.queue-play-btn, .close-store) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 13px;
+    color: var(--dl-muted);
+}
+
+html.deep-library .queue-popup .queue-header .close-store {
+    margin-left: auto;
+}
+
+html.deep-library .queue-popup .queue-item.playing :is(.queue-song-title, .queue-artist, .queue-play-btn),
+html.deep-library .queue-popup .queue-play-btn:hover {
+    color: var(--dl-accent);
+}
+
+html.deep-library .queue-popup .close-store:hover {
+    color: var(--dl-heart);
+    background: #ff988619;
+}
+
+/* 全屏保留原有封面轮换、背景开关和唱片模式。磨砂仅在全屏背景上使用。 */
+html.deep-library .lyrics-bg {
+    --secondary-color: var(--dl-bg);
+    background-color: var(--dl-bg);
+}
+
+html.deep-library .lyrics-bg .lyrics-screen {
+    background: linear-gradient(125deg, #08252cc9, #07171ee0 79%);
+    backdrop-filter: blur(32px) saturate(.88);
+    color: var(--dl-text);
+}
+
+html.deep-library .lyrics-bg .lyrics-screen.cover-background {
+    background: linear-gradient(120deg, #06171e8c, #07171ed9 78%);
+    backdrop-filter: blur(1px);
+}
+
+html.deep-library .lyrics-screen .close-btn,
+html.deep-library .lyrics-screen .lyrics-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    top: 20px;
+    border-radius: 50%;
+    color: var(--dl-text);
+    background: #d0f3fa12;
+    opacity: 1;
+}
+
+html.deep-library .lyrics-screen .close-btn {
+    left: clamp(20px, 2.8vw, 48px);
+    right: auto;
+}
+
+html.deep-library .lyrics-screen .close-btn i {
+    font-size: 16px;
+}
+
+html.deep-library .lyrics-screen .lyrics-mode-btn {
+    right: 138px;
+    font-size: 18px;
+}
+
+html.deep-library .lyrics-screen :is(.close-btn, .lyrics-mode-btn):hover {
+    background: var(--dl-active);
+}
+
+/* 加宽布局把进度与操作放在两栏下方。窄屏仍使用应用原有的纵向歌词布局。 */
+@media (min-width: 769px) {
+    html.deep-library .lyrics-bg .lyrics-screen {
+        --dl-fs-inset: clamp(40px, 9vw, 158px);
+        --dl-fs-bottom: clamp(20px, 3.75vh, 46px);
+        --fs-cover-size: max(128px, min(32.5vw, 100vh - 360px, 490px));
+        padding: 58px var(--dl-fs-inset) calc(var(--dl-fs-bottom) + 124px);
+    }
+
+    html.deep-library .lyrics-screen .left-section {
+        margin-left: 0;
+        width: 40%;
+    }
+
+    html.deep-library .lyrics-screen #lyrics-container {
+        box-sizing: border-box;
+        width: 50%;
+        margin-top: 0;
+        padding: 20px 4px;
+    }
+
+    html.deep-library .lyrics-screen .song-details {
+        width: var(--fs-cover-size);
+        max-width: 100%;
+        text-align: left;
+        margin-top: 22px;
+    }
+
+    html.deep-library .lyrics-screen .progress-bar-container {
+        position: absolute;
+        width: auto;
+        height: 20px;
+        left: var(--dl-fs-inset);
+        right: var(--dl-fs-inset);
+        bottom: calc(var(--dl-fs-bottom) + 71px);
+        margin: 0;
+        gap: 6px;
+    }
+
+    html.deep-library .lyrics-screen .player-controls {
+        position: absolute;
+        bottom: var(--dl-fs-bottom);
+        left: 50%;
+        translate: -50% 0;
+        gap: clamp(16px, 2vw, 32px);
+        margin-top: 0;
+    }
+
+    html.deep-library .lyrics-screen .player-controls .control-btn:has(> :is(.fa-play, .fa-pause)) {
+        width: 56px;
+        height: 56px;
+        font-size: 20px;
+    }
+}
+
+html.deep-library .lyrics-screen .album-art-large {
+    line-height: 0;
+    border-radius: 14px;
+    box-shadow: 0 14px 42px #02090d42;
+}
+
+html.deep-library .lyrics-screen .album-art-large img {
+    border-radius: inherit;
+}
+
+html.deep-library .lyrics-screen .album-art-large > img:last-child {
+    object-fit: cover;
+    outline: 1px solid #e1fcff30;
+    outline-offset: -1px;
+}
+
+html.deep-library .lyrics-screen .song-details .song-title {
+    font-size: clamp(20px, 2.2vw, 30px);
+    color: var(--dl-text);
+    letter-spacing: .01em;
+}
+
+html.deep-library .lyrics-screen .song-details .artist {
+    color: #c3d1d6;
+    font-size: clamp(14px, 1.28vw, 17px);
+}
+
+html.deep-library .lyrics-screen .progress-bar-container .progress-bar {
+    width: auto;
+    flex: 1;
+}
+
+html.deep-library .lyrics-screen :is(.current-time, .duration) {
+    font-size: 13px;
+    color: #d7e5e9;
+    font-variant-numeric: tabular-nums;
+}
+
+html.deep-library .lyrics-screen .player-controls button.control-btn {
+    font-size: 17px;
+}
+
+/* 两个版本的逐字着色算法不同。只调当前行与整行对比度，保留字符背景、
+   进度变量、位移、字体大小、翻译、用户指定的字体与对齐方式。 */
+html.deep-library .lyrics-screen #lyrics {
+    --primary-color: var(--dl-accent);
+}
+
+html.deep-library .lyrics-screen #lyrics.line-highlight-mode {
+    --primary-color: #fcffff;
+}
+
+html.deep-library .lyrics-screen #lyrics .line:not(.translated, .romanized) {
+    font-weight: 600;
+}
+
+html.deep-library .lyrics-screen #lyrics:not(.single-lyrics) .line-group:not(.current-line-group, :hover) {
+    opacity: .7;
+}
+
+html.deep-library .lyrics-screen #lyrics .line-group.current-line-group {
+    filter: none;
+}
+
+html.deep-library .lyrics-screen #lyrics .line:hover {
+    background-color: #c3f3ef12;
+}
+
+html.deep-library .lyrics-screen .no-lyrics {
+    color: var(--dl-muted);
+    text-align: center;
+    font-size: clamp(17px, 2vw, 25px);
+}
+
+html.deep-library .lyrics-screen .fullscreen-lyrics-settings .settings-panel {
+    background: #10232bf5;
+    color: var(--dl-text);
+    border: 1px solid var(--dl-line);
+    border-right: 0;
+    border-radius: 12px 0 0 12px;
+}
+
+html.deep-library .lyrics-screen .fullscreen-lyrics-settings .setting-options {
+    background: var(--dl-hover);
+}
+
+html.deep-library .lyrics-screen .fullscreen-lyrics-settings .setting-options button.active {
+    color: var(--dl-bg);
+    background: var(--dl-accent);
+}
+
+html.deep-library :is(.player-container, .lyrics-screen, .queue-popup) :focus-visible {
+    outline: 2px solid var(--dl-accent);
+    outline-offset: 2px;
+}
+
+/* 减少动态时仅取消装饰动画。进度、歌词和选中状态仍按真实事件更新。 */
+@media (prefers-reduced-motion: reduce) {
+    html.deep-library .player-container,
+    html.deep-library .lyrics-bg,
+    html.deep-library :is(.player-container, .lyrics-screen, .queue-popup) *,
+    html.deep-library .lyrics-screen #lyrics,
+    html.deep-library .lyrics-screen #lyrics .line-group {
+        transition-duration: 0s !important;
+        animation-duration: 0s !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+    }
+
+    html.deep-library :is(.player-container, .lyrics-screen) button:is(.control-btn, .extra-btn),
+    html.deep-library .lyrics-screen .album-art-container:hover {
+        transform: none !important;
+    }
+}
