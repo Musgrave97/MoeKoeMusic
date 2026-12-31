@@ -3,7 +3,7 @@
         <div v-if="showOnboardingGuide && currentSteps.length" class="onboarding-overlay">
             <div v-if="hasTarget" class="onboarding-highlight" :style="highlightStyle"></div>
             <img class="onboarding-mascot" :class="{ intro: isIntroStep }" :style="mascotStyle"
-                src="/assets/images/mascotGirl.png" alt="MoeKoe 看板娘">
+                :src="'./assets/images/mascotGirl.png'" alt="MoeKoe 看板娘">
             <section class="onboarding-card" :class="{ centered: !hasTarget, intro: isIntroStep }" :style="cardStyle">
                 <div class="onboarding-progress">{{ progressText }}</div>
                 <template v-if="isIntroStep">
@@ -29,7 +29,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, inject, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import {
     ONBOARDING_GUIDE_EVENT,
@@ -40,6 +40,45 @@ import {
 } from '@/config/onboardingGuide';
 
 const route = useRoute();
+const deepLibrary = inject('deepLibrary', ref(false));
+
+// 深色资料库使用侧栏和紧凑推荐入口。只替换相应引导，不修改原版导览配置或完成记录。
+const libraryGuideOverrides = {
+    main: {
+        triggerSelector: '.side-navigation nav.side-section',
+        steps: [
+            { selector: '.side-navigation nav.side-section', title: '浏览音乐', description: '从左侧切换首页、发现和排行榜。下方的“我的音乐”可以打开音乐库、云盘和本地音乐。' },
+            { selector: '.side-top-search input', title: '搜索音乐', description: '在这里搜索歌曲、歌手或专辑。搜索方式可以在设置中切换。' },
+            { selector: '.side-navigation .side-profile', title: '账号与设置', description: '展开侧栏后，点击头像进入音乐库或登录。头像旁的调节按钮可以打开设置。' },
+            { selector: '.player-bar .controls', title: '播放控制', description: '在底部中央切歌、播放或暂停。两侧还可以切换播放模式和打开队列。' },
+            { selector: '.player-bar .extra-controls', title: '更多播放功能', description: '在这里调整音量、查看歌词，或打开更多操作。' }
+        ]
+    },
+    home: {
+        triggerSelector: '.dl-home-header nav',
+        steps: [
+            { selector: '.dl-home-header nav', title: '电台和精选内容', description: '点击电台图标开始播放，点击交叉箭头切换推荐类型。右边还有排行榜和精选歌单。' },
+            { selector: '.dl-home-header + .section-title .dl-circle:not(:disabled)', title: '播放全部', description: '点击这个按钮，将全部每日推荐加入播放队列。' },
+            { selector: '.dl-home-header ~ .song-list .song-item', title: '每日推荐', description: '点击歌曲播放。右键点击歌曲或点击行尾的省略号，可以查看更多操作。' },
+            { selector: '.dl-home-header ~ .playlist-grid .playlist-item', title: '推荐歌单', description: '点击歌单封面，进入详情查看曲目。' }
+        ]
+    }
+};
+
+// 用户条款由原有独立对话框完整展示。阅读期间不叠加引导，不读写条款接受状态。
+const agreementVisible = () => deepLibrary.value && !!document.querySelector('.user-agreement-guide');
+const availableGuides = computed(() => {
+    if (!deepLibrary.value) return onboardingGuideGroups;
+    return onboardingGuideGroups.filter(guide => guide.key !== 'userAgreement').map(guide => {
+        if (guide.key === 'library') {
+            const steps = guide.steps.map(step => step.selector === '.favorite-header .favorite-close-button'
+                ? { ...step, description: '点击右侧的关闭按钮，可以隐藏“我喜欢听”区域。' } : step);
+            return { ...guide, steps };
+        }
+        return { ...guide, ...libraryGuideOverrides[guide.key] };
+    });
+});
+
 const showOnboardingGuide = ref(false);
 const currentGuide = ref(null);
 const currentIndex = ref(-1);
@@ -203,7 +242,7 @@ const scrollTargetIntoView = (target) => {
     scrollingToTarget = true;
     targetRect.value = null;
     target.scrollIntoView({
-        behavior: 'smooth',
+        behavior: deepLibrary.value && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
         block: 'center',
         inline: 'nearest'
     });
@@ -288,7 +327,12 @@ const skip = () => {
 };
 
 const handleKeydown = (event) => {
-    if (!showOnboardingGuide.value) return;
+    if (!showOnboardingGuide.value || agreementVisible()) return;
+    if (deepLibrary.value && event.key === 'Enter') {
+        // 聚焦按钮时让原生点击处理回车，避免一次按键跨过两步。
+        if (event.target?.closest?.('.onboarding-actions button')) return;
+        event.preventDefault();
+    }
     if (event.key === 'Escape') skip();
     if (event.key === 'Enter') nextStep();
 };
@@ -333,23 +377,28 @@ const isTriggerReady = (guide) => {
 };
 
 const getPendingGuideForCurrentRoute = () => {
-    return onboardingGuideGroups.find(guide => matchesRoute(guide) && !isGuideCompleted(guide));
+    return availableGuides.value.find(guide => matchesRoute(guide) && !isGuideCompleted(guide));
 };
 
 const findGuideByKey = (key) => {
-    return onboardingGuideGroups.find(guide => guide.key === key);
+    return availableGuides.value.find(guide => guide.key === key);
 };
 
 const findNextGuide = () => {
-    if (Date.now() - lastCompletedAt < 1200) return null;
-    return onboardingGuideGroups.find(guide => {
+    if (agreementVisible() || Date.now() - lastCompletedAt < 1200) return null;
+    return availableGuides.value.find(guide => {
         return matchesRoute(guide) && !isGuideCompleted(guide) && isTriggerReady(guide);
     });
 };
 
 const openOnboardingGuide = (guide) => {
-    if (!guide?.steps?.length) return;
-    currentGuide.value = guide;
+    if (!guide?.steps?.length || agreementVisible()) return;
+    // 未登录或无推荐时只标出当前可见入口，让“上一步”也能正确返回。
+    const steps = deepLibrary.value && guide.key === 'home'
+        ? guide.steps.filter(step => document.querySelector(step.selector)?.getClientRects().length)
+        : guide.steps;
+    if (!steps.length) return;
+    currentGuide.value = steps === guide.steps ? guide : { ...guide, steps };
     currentIndex.value = getGuideStartIndex();
     showOnboardingGuide.value = true;
     mutationObserver?.disconnect();
@@ -417,7 +466,7 @@ watch(showOnboardingGuide, (visible) => {
 
 watch(currentIndex, refreshAfterRender);
 
-watch(() => route.fullPath, () => {
+watch([() => route.fullPath, deepLibrary], () => {
     showOnboardingGuide.value = false;
     currentGuide.value = null;
     syncMutationObserver();
