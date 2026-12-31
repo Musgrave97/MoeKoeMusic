@@ -184,7 +184,7 @@ html.dark.deep-library .detail-page .track-list-actions .sort-selector .sort-btn
 html.dark.deep-library .detail-page .track-list-actions :is(.batch-action-btn, .sort-btn).active {
     background-color: var(--dl-active) !important;
     color: var(--dl-accent) !important;
-    border-color: #a4e6df4d !important;
+    border-color: var(--dl-rim) !important;
 }
 
 html.dark.deep-library .detail-page .track-list-actions .selected-count {
@@ -324,7 +324,7 @@ html.dark.deep-library .detail-page .track-list .track-cover {
 }
 
 html.dark.deep-library .detail-page .track-list .track-cover-overlay {
-    background: #05131880;
+    background: #0d233180;
     color: var(--dl-text);
     font-size: 16px;
     transition-duration: .16s;
@@ -341,11 +341,11 @@ html.dark.deep-library .detail-page .track-list .track-title .icon {
 }
 
 html.dark.deep-library .detail-page .track-list .track-title :is(.vip-icon, .hr-icon) {
-    color: #ffd39b;
+    color: #f5c995;
 }
 
 html.dark.deep-library .detail-page .track-list .track-title :is(.hq-icon, .krc-icon) {
-    color: #b4cfff;
+    color: #cfdef5;
 }
 
 html.dark.deep-library .detail-page .track-list .track-title .mv-icon {
@@ -355,8 +355,8 @@ html.dark.deep-library .detail-page .track-list .track-title .mv-icon {
 /* 三个组件的当前曲目标志不同。保持当前行、单纯悬停和批选可分辨。
  * 进度暂停后仍保留当前行提示，声波是否播放由组件自身决定。 */
 html.dark.deep-library .detail-page .track-list .li.selected {
-    background-color: #a7ceff1a;
-    box-shadow: inset 0 0 0 1px #a7ceff32;
+    background-color: #99c6e11d;
+    box-shadow: inset 0 0 0 1px #99c6e13b;
 }
 
 html.dark.deep-library .detail-page .track-list .li:has(.track-title.current, .track-cover-overlay.playing, .queue-play-btn) {
@@ -416,7 +416,7 @@ html.dark.deep-library .library-page .profile-header {
 }
 
 html.dark.deep-library .library-page .profile-background-main {
-    background: linear-gradient(90deg, var(--dl-panel) 0 48%, #10232bba 77%, #10232b38);
+    background: linear-gradient(90deg, var(--dl-panel) 0 48%, #1c3645ba 77%, #1c364538);
 }
 
 html.dark.deep-library .library-page .profile-info {
@@ -782,11 +782,11 @@ html.dark.deep-library .search-page .search-results :is(.album-card, .playlist-c
 
 /* 推荐搜索使用独立的组件变量，避免输入候选和热搜项出现亮色面板。 */
 html.dark.deep-library .recommended-search-page {
-    --rsp-violet: #a3c8f2;
+    --rsp-violet: #b4cce6;
     --rsp-panel: var(--dl-panel);
     --rsp-panel-solid: var(--dl-raised);
     --rsp-border: var(--dl-line);
-    --rsp-border-strong: #a4e6df5c;
+    --rsp-border-strong: var(--dl-rim-strong);
     --rsp-text: var(--dl-text);
     --rsp-muted: var(--dl-muted);
     --rsp-faint: var(--dl-muted);
@@ -1043,7 +1043,7 @@ html.dark.deep-library .dl-folder i { margin-right: 4px; }
 html.dark.deep-library .library-page :is(.create-playlist-button:has(a), .create-playlist-button:has(> i)) .album-image-wrap {
     display: grid;
     place-items: center;
-    background: linear-gradient(145deg, #1b4148, #10282f);
+    background: linear-gradient(145deg, var(--dl-active), var(--dl-panel));
     color: var(--dl-accent);
     box-shadow: inset 0 0 0 1px var(--dl-line);
 }
