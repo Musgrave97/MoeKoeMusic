@@ -2,30 +2,64 @@
     <div class="container">
         <HomeRecommendations :playerControl="playerControl" />
         <h2 class="section-title">
-            <img :src="`./assets/images/home/mama.png`" class="mama" @click="addAllSongsToQueue">
+            <img v-if="!deepLibrary" :src="`./assets/images/home/mama.png`" class="mama" @click="addAllSongsToQueue">
             {{ $t('mei-ri-tui-jian') }}
+            <template v-if="deepLibrary">
+                <button type="button" class="dl-circle" :disabled="!songs.length" title="播放全部" @click="addAllSongsToQueue">
+                    <i class="fas fa-play"></i>
+                </button>
+                <button v-if="songs.length > 6" type="button" class="dl-expand" :aria-expanded="showAll" @click="showAll = !showAll">
+                    {{ showAll ? '收起' : '全部 ' + songs.length + ' 首' }}
+                    <i class="fas" :class="showAll ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                </button>
+            </template>
         </h2>
-        <CommonSkeleton v-if="isLoading" variant="compact-grid" :count="20" />
+        <CommonSkeleton v-if="isLoading" variant="compact-grid" :count="deepLibrary ? 6 : 20" />
         <div v-else class="song-list">
-            <div class="song-item" v-for="(song, index) in songs" :key="index"
+            <div class="song-item" v-for="(song, index) in visibleSongs" :key="song.hash || index"
+                :class="{ 'dl-current': deepLibrary && song.hash && song.hash === playerControl?.currentSong?.hash }"
                 @click="playSong(song['hash'], song.ori_audio_name, $getCover(song.sizable_cover, 480), song.author_name)"
                 @contextmenu.prevent="showContextMenu($event, song)">
+                <button v-if="deepLibrary" type="button" class="dl-play-song"
+                    :aria-label="'播放 ' + song.ori_audio_name + ' · ' + song.author_name"></button>
                 <img :src="$getCover(song.sizable_cover, 64)" :alt="song.ori_audio_name" class="song-cover">
                 <div class="song-info">
                     <div class="song-title">{{ song.ori_audio_name }}</div>
                     <div class="song-artist">{{ song.author_name }}</div>
                 </div>
+                <template v-if="deepLibrary">
+                    <span class="dl-duration">{{ $formatMilliseconds(song.time_length, true) }}</span>
+                    <button type="button" class="dl-more" :title="song.ori_audio_name + ' · 更多操作'"
+                        @click.stop="showContextMenu($event, song)">
+                        <i class="fas fa-ellipsis-h"></i>
+                    </button>
+                </template>
             </div>
         </div>
-        <h2 class="section-title">{{ $t('tui-jian-ge-dan') }}</h2>
-        <div class="playlist-grid">
+        <div v-if="deepLibrary && !isLoading && !songs.length" class="dl-empty" role="status">
+            <span>暂时没有推荐歌曲</span>
+            <button type="button" @click="recommend">重新加载</button>
+            <router-link to="/LocalMusic">打开本地音乐</router-link>
+        </div>
+        <h2 class="section-title">
+            {{ $t('tui-jian-ge-dan') }}
+            <span v-if="deepLibrary && special_list.length > 3" class="dl-scroll">
+                <button type="button" class="dl-circle" title="上一组" @click="scrollPlaylists(-1)"><i class="fas fa-chevron-left"></i></button>
+                <button type="button" class="dl-circle" title="下一组" @click="scrollPlaylists(1)"><i class="fas fa-chevron-right"></i></button>
+            </span>
+        </h2>
+        <div v-if="deepLibrary && !special_list.length" class="dl-empty" role="status">
+            <span>{{ loadingPlaylists ? '正在加载歌单…' : '暂时没有推荐歌单' }}</span>
+            <button v-if="!loadingPlaylists" type="button" @click="playlist">重新加载</button>
+        </div>
+        <div class="playlist-grid" ref="playlistGrid">
             <div class="playlist-item" v-for="(playlist, index) in special_list" :key="index">
                 <router-link :to="{
                     path: '/PlaylistDetail',
                     query: { global_collection_id: playlist.global_collection_id }
                 }">
                     <div class="playlist-cover-wrap">
-                        <img :src="$getCover(playlist.flexible_cover, 240)" class="playlist-cover">
+                        <img :src="$getCover(playlist.flexible_cover, 240)" class="playlist-cover" :alt="playlist.specialname">
                     </div>
                     <div class="playlist-info">
                         <div class="playlist-title">{{ playlist.specialname }}</div>
@@ -40,7 +74,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, inject, computed, onMounted } from "vue";
 import { get } from '../utils/request';
 import ContextMenu from '../components/ContextMenu.vue';
 import BackToTop from '../components/BackToTop.vue';
@@ -53,8 +87,19 @@ import { useActivatedWatch } from '../composables/useActivatedWatch';
 const router = useRouter();
 const route = useRoute();
 const songs = ref([]);
+const deepLibrary = inject('deepLibrary', ref(false));
+const showAll = ref(false);
+const playlistGrid = ref(null);
+const visibleSongs = computed(() => deepLibrary.value && !showAll.value ? songs.value.slice(0, 6) : songs.value);
+const scrollPlaylists = (direction) => {
+    const grid = playlistGrid.value;
+    if (!grid) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    grid.scrollBy({ left: direction * grid.clientWidth, behavior: reduced ? 'instant' : 'smooth' });
+};
 const special_list = ref([]);
 const isLoading = ref(true);
+const loadingPlaylists = ref(true);
 const playSong = (hash, name, img, author) => {
     props.playerControl.addSongToQueue(hash, name, img, author);
 };
@@ -113,20 +158,32 @@ useActivatedWatch(() => [route.query.hash, route.query.listid], (_value, _oldVal
     handleShareRoute(onCleanup);
 }, { immediate: true });
 
+// 两组推荐独立加载，断网或没有内容时仍可切换到本地音乐。
 const recommend = async () => {
-    const response = await get('/everyday/recommend');
-    if (response.status == 1) {
-        songs.value = response.data.song_list.sort(() => Math.random() - 0.5);
+    isLoading.value = true;
+    try {
+        const response = await get('/everyday/recommend');
+        const list = response?.data?.song_list;
+        songs.value = response?.status == 1 && Array.isArray(list) ? [...list].sort(() => Math.random() - 0.5) : [];
+    } catch {
+        songs.value = [];
+    } finally {
+        isLoading.value = false;
     }
-    isLoading.value = false;
-}
+};
 
 const playlist = async () => {
-    const response = await get(`/top/playlist?category_id=0`);
-    if (response.status == 1) {
-        special_list.value = response.data.special_list;
+    loadingPlaylists.value = true;
+    try {
+        const response = await get('/top/playlist?category_id=0');
+        const list = response?.data?.special_list;
+        special_list.value = response?.status == 1 && Array.isArray(list) ? list : [];
+    } catch {
+        special_list.value = [];
+    } finally {
+        loadingPlaylists.value = false;
     }
-}
+};
 
 const privilegeSong = async (hash) => {
     const response = await get(`/privilege/lite`, { hash: hash });
