@@ -8,9 +8,9 @@ html.deep-library body .player-container {
     container: dl-player / inline-size;
     box-sizing: border-box;
     height: 82px;
-    background-color: #0d1c22 !important;
+    background-color: var(--dl-player) !important;
     border-top: 1px solid var(--dl-line) !important;
-    box-shadow: 0 -4px 18px #04101614;
+    box-shadow: 0 -4px 18px #081c281f;
     backdrop-filter: none;
 }
 
@@ -92,7 +92,7 @@ html.deep-library .player-bar .quality-badge {
     white-space: nowrap;
     border-radius: 5px;
     color: var(--dl-accent);
-    border-color: #a4e6df52;
+    border-color: var(--dl-rim);
     background: var(--dl-hover);
 }
 
@@ -121,10 +121,10 @@ html.deep-library :is(.controls, .player-controls) > .control-btn {
 
 html.deep-library :is(.controls, .player-controls) > .control-btn:has(> :is(.fa-play, .fa-pause)) {
     --dl-button-ink: var(--dl-bg);
-    --dl-button-bg: #f4fbfa;
+    --dl-button-bg: #e5f0f5;
     --dl-button-hover-ink: var(--dl-bg);
     --dl-button-hover-bg: var(--dl-accent);
-    box-shadow: 0 3px 10px #03101638;
+    box-shadow: 0 3px 10px #081b2738;
 }
 
 html.deep-library :is(.controls, .player-controls) .control-btn > .fa-play {
@@ -179,7 +179,7 @@ html.deep-library .extra-controls > .extra-btn:has(> .fa-heart) {
 /* 原版没有对歌单收藏状态的持续绑定，珊瑚色只作真实选中或悬停反馈。 */
 html.deep-library :is(.extra-btn, .like-btn):has(> .fa-heart) {
     --dl-button-hover-ink: var(--dl-heart);
-    --dl-button-hover-bg: #ff98861a;
+    --dl-button-hover-bg: var(--dl-heart-hover);
 }
 
 html.deep-library :is(.extra-btn, .like-btn).active:has(> .fa-heart) {
@@ -222,12 +222,12 @@ html.deep-library .player-container > .progress-bar {
 
 html.deep-library :is(.player-container, .lyrics-screen) .progress-bar {
     height: 4px;
-    background-color: #bfdde036 !important;
+    background-color: #bfd9e642 !important;
     border-radius: 4px;
 }
 
 html.deep-library :is(.player-container, .lyrics-screen) .progress {
-    background-color: #def7f4;
+    background-color: var(--dl-accent);
     border-radius: inherit;
     transition: none;
 }
@@ -236,14 +236,14 @@ html.deep-library :is(.player-container, .lyrics-screen) .progress-handle {
     width: 10px;
     height: 10px;
     border: 0;
-    background: #def7f4;
-    box-shadow: 0 0 0 1px #06171c3b;
+    background: var(--dl-accent);
+    box-shadow: 0 0 0 1px #0b21303b;
     opacity: 1;
     transition: transform .15s ease, box-shadow .15s ease;
 }
 
 html.deep-library :is(.player-container, .lyrics-screen) .progress-bar:hover .progress-handle {
-    box-shadow: 0 0 0 4px #a4e6df2b;
+    box-shadow: 0 0 0 4px rgba(var(--primary-color-rgb), .2);
 }
 
 html.deep-library :is(.player-container, .lyrics-screen) .time-tooltip {
@@ -302,7 +302,7 @@ html.deep-library .volume-control .volume-slider .volume-progress {
 
 html.deep-library .volume-control .volume-slider::before {
     width: 100%;
-    background: #bfdde02e;
+    background: #bfd9e63d;
 }
 
 html.deep-library .volume-control .volume-slider input[type="range"] {
@@ -358,9 +358,9 @@ html.deep-library :is(.player-bar, .lyrics-screen) .player-menu {
     padding: 5px;
     color: var(--dl-text);
     background: var(--dl-raised);
-    border: 1px solid #c1eaf022;
+    border: 1px solid var(--dl-line);
     border-radius: 11px;
-    box-shadow: 0 10px 30px #02090f61;
+    box-shadow: 0 10px 30px #08182361;
 }
 
 html.deep-library :is(.player-bar, .lyrics-screen) .player-menu::before {
@@ -430,11 +430,11 @@ html.deep-library body .queue-popup {
     max-height: min(474px, 100vh - 180px);
     padding: 10px;
     overflow: hidden;
-    border: 1px solid #c1eaf024;
+    border: 1px solid var(--dl-line);
     border-radius: 16px;
     background: var(--dl-panel);
     color: var(--dl-text);
-    box-shadow: 0 16px 44px #02080c73;
+    box-shadow: 0 16px 44px #07182173;
 }
 
 html.deep-library .queue-popup .queue-header {
@@ -465,7 +465,7 @@ html.deep-library .queue-popup .queue-list {
     min-height: 0;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    scrollbar-color: #b6d9df40 transparent;
+    scrollbar-color: #bbcfda4d transparent;
 }
 
 html.deep-library .queue-popup .queue-item {
@@ -529,7 +529,7 @@ html.deep-library .queue-popup .queue-play-btn:hover {
 
 html.deep-library .queue-popup .close-store:hover {
     color: var(--dl-heart);
-    background: #ff988619;
+    background: var(--dl-heart-hover);
 }
 
 /* 全屏保留原有封面轮换、背景开关和唱片模式。磨砂仅在全屏背景上使用。 */
@@ -539,13 +539,13 @@ html.deep-library .lyrics-bg {
 }
 
 html.deep-library .lyrics-bg .lyrics-screen {
-    background: linear-gradient(125deg, #08252cc9, #07171ee0 79%);
+    background: linear-gradient(125deg, #264e63da, #112735eb 79%);
     backdrop-filter: blur(32px) saturate(.88);
     color: var(--dl-text);
 }
 
 html.deep-library .lyrics-bg .lyrics-screen.cover-background {
-    background: linear-gradient(120deg, #06171e8c, #07171ed9 78%);
+    background: linear-gradient(120deg, #142e40a8, #10232ee6 78%);
     backdrop-filter: blur(1px);
 }
 
@@ -559,7 +559,7 @@ html.deep-library .lyrics-screen .lyrics-mode-btn {
     top: 20px;
     border-radius: 50%;
     color: var(--dl-text);
-    background: #d0f3fa12;
+    background: var(--dl-hover);
     opacity: 1;
 }
 
@@ -639,7 +639,7 @@ html.deep-library .lyrics-screen :is(.close-btn, .lyrics-mode-btn):hover {
 html.deep-library .lyrics-screen .album-art-large {
     line-height: 0;
     border-radius: 14px;
-    box-shadow: 0 14px 42px #02090d42;
+    box-shadow: 0 14px 42px #06172352;
 }
 
 html.deep-library .lyrics-screen .album-art-large img {
@@ -648,7 +648,7 @@ html.deep-library .lyrics-screen .album-art-large img {
 
 html.deep-library .lyrics-screen .album-art-large > img:last-child {
     object-fit: cover;
-    outline: 1px solid #e1fcff30;
+    outline: 1px solid #e2f2fa33;
     outline-offset: -1px;
 }
 
@@ -659,7 +659,7 @@ html.deep-library .lyrics-screen .song-details .song-title {
 }
 
 html.deep-library .lyrics-screen .song-details .artist {
-    color: #c3d1d6;
+    color: #c7d8e1;
     font-size: clamp(14px, 1.28vw, 17px);
 }
 
@@ -670,7 +670,7 @@ html.deep-library .lyrics-screen .progress-bar-container .progress-bar {
 
 html.deep-library .lyrics-screen :is(.current-time, .duration) {
     font-size: 13px;
-    color: #d7e5e9;
+    color: #dce9f0;
     font-variant-numeric: tabular-nums;
 }
 
@@ -685,7 +685,7 @@ html.deep-library .lyrics-screen #lyrics {
 }
 
 html.deep-library .lyrics-screen #lyrics.line-highlight-mode {
-    --primary-color: #fcffff;
+    --primary-color: #f6fafd;
 }
 
 html.deep-library .lyrics-screen #lyrics .line:not(.translated, .romanized) {
@@ -701,7 +701,7 @@ html.deep-library .lyrics-screen #lyrics .line-group.current-line-group {
 }
 
 html.deep-library .lyrics-screen #lyrics .line:hover {
-    background-color: #c3f3ef12;
+    background-color: var(--dl-hover);
 }
 
 html.deep-library .lyrics-screen .no-lyrics {
@@ -711,7 +711,7 @@ html.deep-library .lyrics-screen .no-lyrics {
 }
 
 html.deep-library .lyrics-screen .fullscreen-lyrics-settings .settings-panel {
-    background: #10232bf5;
+    background: #1c3645f5;
     color: var(--dl-text);
     border: 1px solid var(--dl-line);
     border-right: 0;
