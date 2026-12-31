@@ -1,3 +1,7 @@
+/* 以 16px 为基准，统一放大界面文字。手动指定的字体族和系统显示比例不变。 */
+:root { font-size: 125%; }
+:where(input, textarea, button, select, optgroup, option) { font-size: .8125rem; }
+
 /* 深海资料库 · 黛青山。选中背景用原色，进度与焦点用浅色，保留用户原主题。 */
 html.deep-library {
     color-scheme: dark;
@@ -160,9 +164,9 @@ html.deep-library .dl-wordmark {
     align-items: center;
     gap: 9px;
     min-height: 76px;
-    padding: 0 26px;
+    padding: 0 20px;
     color: var(--dl-text);
-    font: 800 22px/1 "Segoe UI", sans-serif;
+    font: 800 1.25rem/1.15 "Segoe UI", sans-serif;
     letter-spacing: -.8px;
     overflow: hidden;
 }
@@ -197,11 +201,11 @@ html.deep-library .side-navigation .side-playlist-link.active {
 }
 html.deep-library .side-link:is(.router-link-exact-active, .active, :hover) i { color: currentColor; }
 html.deep-library .side-playlist-area { min-height: 82px; }
-html.deep-library .side-playlist-tabs { padding-inline: 9px 4px; }
+html.deep-library .side-playlist-tabs { padding-inline: 4px 0; gap: 4px; white-space: nowrap; }
 html.deep-library .side-playlist-tabs button { font-weight: 500; }
 html.deep-library .side-playlist-tabs button:hover { color: var(--dl-text); }
 html.deep-library .side-playlist-link img { width: 25px; height: 25px; border-radius: 5px; }
-html.deep-library .side-playlist-link { font-size: 13px; gap: 10px; }
+html.deep-library .side-playlist-link { font-size: .8rem; gap: 8px; }
 html.deep-library .side-navigation:not(.collapsed) .side-playlist-link.dl-favorites { font-size: 14px; gap: 13px; }
 html.deep-library .side-navigation .side-profile {
     order: 2;
@@ -230,7 +234,7 @@ html.deep-library .side-navigation .side-profile-menu {
     top: auto;
     left: 14px;
     bottom: 58px;
-    width: 164px;
+    width: 176px;
     padding: 6px;
     border: 1px solid var(--dl-line);
     background: var(--dl-panel);
@@ -259,7 +263,7 @@ html.dark.deep-library .settings-page {
     box-shadow: none;
 }
 html.dark.deep-library .settings-sidebar {
-    flex: 0 0 clamp(132px, 14vw, 175px);
+    flex: 0 0 clamp(142px, 14vw, 184px);
     padding: 11px 0;
     background: #1c3645b0;
     border-right: 1px solid var(--dl-line);
