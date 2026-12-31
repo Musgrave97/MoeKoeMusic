@@ -1,0 +1,346 @@
+/* 深海资料库。原配色由组件保存，切换预设只改变显示。 */
+html.deep-library {
+    color-scheme: dark;
+    --dl-bg: #0b191f;
+    --dl-panel: #10232b;
+    --dl-raised: #162e37;
+    --dl-text: #eef6f6;
+    --dl-muted: #a9bec6;
+    --dl-accent: #a4e6df;
+    --dl-heart: #ff9886;
+    --dl-line: #c1eaf018;
+    --dl-hover: #e3faff0d;
+    --dl-active: #88dfd526;
+    --dl-gutter: clamp(20px, 2.85vw, 34px);
+    --dl-header: 66px;
+    --dl-footer: 82px;
+    /* 原主题将这些变量设在根元素的行内样式上。 */
+    --primary-color: var(--dl-accent) !important;
+    --primary-color-rgb: 164, 230, 223 !important;
+    --secondary-color: var(--dl-raised) !important;
+    --text-color: var(--dl-text) !important;
+    --background-color: var(--dl-bg) !important;
+    --background-color-secondary: var(--dl-panel) !important;
+    --color-primary: var(--dl-accent) !important;
+    --color-primary-light: var(--dl-active) !important;
+    --border-color: var(--dl-line) !important;
+    --hover-color: var(--dl-hover) !important;
+    --color-secondary-bg-for-transparent: var(--dl-hover) !important;
+    --color-box-shadow: #00121940 !important;
+}
+
+html.dark.deep-library {
+    background: var(--dl-bg);
+    color: var(--dl-text);
+    filter: none;
+    mix-blend-mode: normal;
+}
+
+html.dark.deep-library body {
+    color: var(--dl-text);
+    background:
+        radial-gradient(ellipse at 24% -20%, #04454d42, transparent 65%),
+        radial-gradient(ellipse at 100% 0, #6f948d12, transparent 42%),
+        radial-gradient(ellipse at 15% 108%, #d5c9ab12, transparent 44%), var(--dl-bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+html.deep-library main.app-main-scroll {
+    --side-main-width: var(--side-navigation-width);
+    padding-top: var(--dl-header);
+    padding-bottom: calc(var(--dl-footer) + 14px);
+    background: transparent;
+}
+
+html.deep-library .main-content-shell { width: min(1320px, 100%); }
+html.deep-library .page-route-enter-active { animation-duration: .18s; }
+html.deep-library :is(a, button, [role="button"], input, [tabindex]):focus-visible {
+    outline: 2px solid var(--dl-accent) !important;
+    outline-offset: -2px;
+}
+html.deep-library ::selection { color: var(--dl-bg); background: var(--dl-accent); }
+html.deep-library .network-status { top: var(--dl-header); width: auto; z-index: 90; }
+html.deep-library main:has(.network-status) { padding-top: calc(var(--dl-header) + 36px); }
+
+/* 顶部可拖动区域与搜索、窗口操作分开。 */
+html.deep-library .side-top-actions {
+    box-sizing: border-box;
+    height: var(--dl-header);
+    left: var(--side-navigation-width);
+    padding: 0 140px 0 calc(var(--dl-gutter) - 5px);
+    gap: 18px;
+    border: 0;
+    background: linear-gradient(90deg, #0a232a, #102429);
+}
+
+html.deep-library .side-top-actions::before { right: 134px; }
+html.deep-library .side-top-actions .side-action-buttons { gap: 4px; }
+html.deep-library .side-action-button:disabled { color: #8198a2; opacity: .65; }
+html.deep-library .side-action-button:not(:disabled):hover { color: var(--dl-accent); background: var(--dl-hover); }
+html.deep-library .side-top-actions .side-recognize-button { display: none; }
+
+html.deep-library .side-top-actions .side-top-search,
+html.deep-library .side-top-actions .side-top-search:hover,
+html.deep-library .side-top-actions .side-top-search:focus-within {
+    flex: 0 1 315px;
+    height: 37px;
+    padding: 0 14px;
+    gap: 10px;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    background: #deffff0a;
+    border: 1px solid var(--dl-line);
+    border-radius: 10px;
+}
+html.deep-library .side-top-actions .side-top-search:focus-within {
+    background: var(--dl-raised);
+    border-color: var(--dl-accent);
+}
+html.deep-library .side-top-actions .side-top-search input {
+    width: 100%;
+    opacity: 1;
+    font: inherit;
+    font-size: 13px;
+    color: var(--dl-text);
+    outline: 0 !important;
+}
+html.deep-library .side-top-search input::placeholder { color: var(--dl-muted); }
+html.deep-library .side-top-search > i { font-size: 13px; }
+html.deep-library .titlebar { height: var(--dl-header); padding: 0 18px 0 0; }
+html.deep-library .titlebar .window-controls { margin: 0; gap: 3px; }
+html.deep-library .titlebar .window-controls::before {
+    content: "";
+    align-self: center;
+    width: 1px;
+    height: 17px;
+    background: var(--dl-line);
+    margin-right: 10px;
+}
+html.deep-library .titlebar :is(#minBtn, #maxBtn, #closeBtn) {
+    height: 32px;
+    width: 34px;
+    border-radius: 7px;
+    color: var(--dl-muted);
+    display: grid;
+    place-items: center;
+    background: transparent !important;
+}
+html.deep-library .titlebar :is(#minBtn, #maxBtn):hover {
+    color: var(--dl-text);
+    background: var(--dl-hover) !important;
+}
+html.deep-library .titlebar #closeBtn:hover { background: #bc4845 !important; color: white; }
+html.deep-library #minBtn::before { content: ""; width: 11px; height: 1px; background: currentColor; }
+html.deep-library #maxBtn::before { content: ""; width: 9px; height: 9px; border: 1px solid; border-radius: 1px; }
+html.deep-library #closeBtn::before { content: "×"; font: 22px/1 'Segoe UI', sans-serif; }
+
+/* 导航保持原生的折叠、歌单切换和账户菜单。 */
+html.deep-library.dark :is(.side-top-actions, .side-navigation) {
+    --side-surface: #09191f;
+    --side-text: var(--dl-text);
+    --side-muted: var(--dl-muted);
+    --side-action-icon: var(--dl-muted);
+    --side-hover: var(--dl-hover);
+    --side-border: var(--dl-line);
+}
+html.deep-library .side-navigation {
+    box-sizing: border-box;
+    width: var(--side-navigation-width);
+    box-shadow: none;
+    background: linear-gradient(150deg, #0a1b20, #09151d);
+    border-color: var(--dl-line);
+}
+html.deep-library body:not(.player-bar-content-layout) .side-navigation { bottom: var(--dl-footer); }
+html.deep-library .dl-wordmark {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 76px;
+    padding: 0 26px;
+    color: var(--dl-text);
+    font: 800 22px/1 "Segoe UI", sans-serif;
+    letter-spacing: -.8px;
+    overflow: hidden;
+}
+html.deep-library .dl-wordmark i {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    background: currentColor;
+    mask: url('../images/tray/tray-icon@2x.png') center / contain no-repeat;
+}
+html.deep-library .collapsed .dl-wordmark { justify-content: center; padding: 0; }
+html.deep-library .side-navigation-main { padding: 12px 16px 0; overflow-y: auto; }
+html.deep-library .side-navigation.collapsed .side-navigation-main { padding-inline: 10px; }
+html.deep-library .side-section { margin-bottom: 22px; }
+html.deep-library .side-section-title { padding: 4px 12px 8px; font-weight: 400; }
+html.deep-library .side-link {
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 8px;
+    gap: 13px;
+    color: var(--dl-text);
+    font-weight: 500;
+    transition: color .15s, background-color .15s;
+}
+html.deep-library .side-link i { color: var(--dl-muted); font-size: 15px; }
+html.deep-library .side-link:hover { background: var(--dl-hover); }
+html.deep-library .side-navigation .side-link.router-link-exact-active:not(.side-playlist-link),
+html.deep-library .side-navigation .side-playlist-link.active {
+    background: var(--dl-active);
+    color: var(--dl-accent);
+    font-weight: 600;
+}
+html.deep-library .side-link:is(.router-link-exact-active, .active, :hover) i { color: currentColor; }
+html.deep-library .side-playlist-area { min-height: 82px; }
+html.deep-library .side-playlist-tabs { padding-inline: 9px 4px; }
+html.deep-library .side-playlist-tabs button { font-weight: 500; }
+html.deep-library .side-playlist-tabs button:hover { color: var(--dl-text); }
+html.deep-library .side-playlist-link img { width: 25px; height: 25px; border-radius: 5px; }
+html.deep-library .side-playlist-link { font-size: 13px; gap: 10px; }
+html.deep-library .side-navigation:not(.collapsed) .side-playlist-link.dl-favorites { font-size: 14px; gap: 13px; }
+html.deep-library .side-navigation .side-profile {
+    order: 2;
+    margin: 0 12px;
+    padding: 0 7px;
+    border: none;
+    border-top: 1px solid var(--dl-line);
+    min-height: 64px;
+    gap: 2px;
+}
+html.deep-library .side-profile-link img { height: 31px; width: 31px; outline: 1px solid var(--dl-line); }
+html.deep-library .side-profile-info small { display: none; }
+html.deep-library .side-profile-info span { font-size: 13px; }
+html.deep-library :is(.dl-settings, .side-profile-menu-button) {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 30px;
+    font-size: 14px;
+    color: var(--dl-muted);
+    border-radius: 7px;
+}
+html.deep-library .side-navigation.collapsed .side-profile-menu-button { display: none; }
+html.deep-library .dl-settings:is(:hover, .router-link-active) { color: var(--dl-accent); background: var(--dl-hover); }
+html.deep-library .side-navigation .side-profile-menu {
+    top: auto;
+    left: 14px;
+    bottom: 58px;
+    width: 164px;
+    padding: 6px;
+    border: 1px solid var(--dl-line);
+    background: var(--dl-panel);
+    font-size: 14px;
+    box-shadow: 0 12px 30px #0004;
+}
+html.deep-library .side-navigation .side-profile-menu li a:hover { background: var(--dl-active); }
+
+/* 保留设置里的原生选项和交互，预设开关在原版中也可用。 */
+.settings-page button.deep-library-switch {
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: transparent;
+    border: none;
+}
+html.deep-library main.app-main-scroll:has(.settings-page) {
+    --settings-page-height: calc(100vh - var(--dl-header) - var(--dl-footer) - 30px);
+    padding-bottom: var(--dl-footer);
+}
+html.dark.deep-library .settings-page {
+    margin: 14px var(--dl-gutter) 0;
+    border-radius: 12px;
+    background: #0b191f80;
+    border: 1px solid var(--dl-line);
+    box-shadow: none;
+}
+html.dark.deep-library .settings-sidebar {
+    flex: 0 0 clamp(132px, 14vw, 175px);
+    padding: 11px 0;
+    background: #10232bb0;
+    border-right: 1px solid var(--dl-line);
+    box-shadow: none;
+}
+html.deep-library .settings-sidebar .sidebar-item {
+    padding: 11px 12px;
+    font-size: 14px;
+    color: var(--dl-text);
+}
+html.deep-library .settings-sidebar .sidebar-item:hover:not(.active) { background: var(--dl-hover); }
+html.deep-library .settings-sidebar .sidebar-item.active { background: var(--dl-active); color: var(--dl-accent); }
+html.deep-library .settings-content { padding: 20px 22px; }
+html.dark.deep-library .settings-content h3 { margin-top: 0; color: var(--dl-text); border-color: var(--dl-line); }
+html.deep-library .settings-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(208px,100%),1fr));
+    gap: 12px;
+}
+html.deep-library .settings-cards .setting-card {
+    background: var(--dl-panel);
+    border: 1px solid var(--dl-line);
+    border-radius: 10px;
+    box-shadow: none;
+    padding: 14px;
+    transition: background-color .16s, border-color .16s;
+}
+html.deep-library .settings-cards .setting-card:hover {
+    transform: none;
+    background: var(--dl-raised);
+    border-color: #a4e6df44;
+    box-shadow: none;
+}
+html.deep-library .settings-cards .setting-card-header { color: var(--dl-text); font-size: 14px; }
+html.deep-library .settings-cards .setting-card-value {
+    background: #030f163d;
+    color: var(--dl-muted);
+    font-size: 13px;
+    min-height: 36px;
+    padding: 6px 10px;
+    box-sizing: border-box;
+}
+html.deep-library .settings-cards .setting-switch { background: #3f5a63; box-shadow: none; }
+html.deep-library .settings-cards .setting-switch.active { background: var(--dl-accent); }
+html.deep-library .settings-cards .setting-switch.active .setting-switch-thumb { background: var(--dl-panel); }
+html.deep-library .settings-cards .deep-library-switch { border-color: #a4e6df66; }
+html.deep-library :is(.context-menu, .context-menu .submenu, .modal-content, .update-dialog, .settings-page .modal) {
+    background-color: var(--dl-panel);
+    border: 1px solid var(--dl-line);
+    color: var(--dl-text);
+    box-shadow: 0 16px 42px #0005;
+}
+html.deep-library .context-menu li:hover { background: var(--dl-active); color: var(--dl-accent); }
+html.deep-library :is(.modal-content, .modal) :is(p, label, li) { color: var(--dl-muted); }
+html.deep-library :is(.skeleton-line, .skeleton-cover, .skeleton-image) { background-color: var(--dl-raised); }
+
+@media (max-width: 960px) {
+    html.deep-library .side-top-actions { gap: 10px; }
+    html.deep-library .settings-content { padding: 14px; }
+    html.deep-library .setting-card-value { flex-wrap: wrap; }
+}
+@media (max-height: 700px) {
+    html.deep-library .side-section { margin-bottom: 12px; }
+    html.deep-library .side-link { min-height: 34px; }
+    html.deep-library .dl-wordmark { min-height: 60px; }
+    html.deep-library .side-navigation .side-profile { min-height: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html.deep-library *, html.deep-library *::before, html.deep-library *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+html.deep-library .side-navigation.collapsed .side-link { padding: 0; gap: 0; width: 42px; }
+html.deep-library .side-navigation.collapsed .side-playlist-tabs { padding-inline: 0; }
+html.deep-library .side-navigation .side-playlist-tabs button:not(.active) { color: var(--dl-muted); }
+html.deep-library .side-navigation .side-section-title { color: var(--dl-muted); }
+html.dark.deep-library main .back-to-top {
+    right: 4px !important;
+    bottom: calc(var(--dl-footer) + 15px) !important;
+    background: var(--dl-panel);
+    width: 29px;
+    height: 29px;
+    font-size: 14px;
+    box-shadow: 0 0 0 1px var(--dl-line);
+}
