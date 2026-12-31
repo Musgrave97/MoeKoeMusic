@@ -140,8 +140,8 @@ html.deep-library .dl-home-header ~ .song-list .song-cover {
     border-radius: 6px;
     object-fit: cover;
 }
-html.deep-library .dl-home-header ~ .song-list .song-title { color: var(--dl-text); font-size: 14px; }
-html.deep-library .dl-home-header ~ .song-list .song-artist { color: var(--dl-muted); font-size: 12px; margin-top: 3px; }
+html.deep-library .dl-home-header ~ .song-list .song-title { color: var(--dl-text); font-size: .9rem; line-height: 1.25; }
+html.deep-library .dl-home-header ~ .song-list .song-artist { color: var(--dl-muted); font-size: 12px; margin-top: 2px; line-height: 1.3; }
 html.deep-library .dl-home-header ~ .song-list .dl-current .song-title { color: var(--dl-accent); }
 html.deep-library .dl-home-header ~ .song-list .song-item.dl-current {
     background: var(--dl-active);
