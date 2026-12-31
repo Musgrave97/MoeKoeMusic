@@ -1,0 +1,259 @@
+/* 首页留出一整行推荐封面。歌曲和歌单都由原有的数据源驱动。 */
+html.deep-library main:is([data-page="Index"], [data-page="Share"]) .container {
+    box-sizing: border-box;
+    padding: 16px var(--dl-gutter) 22px;
+    --home-playlist-card-bg: transparent;
+    --home-playlist-card-shadow: none;
+    --home-playlist-card-hover-shadow: none;
+    --home-playlist-title: var(--dl-text);
+    --home-playlist-description: var(--dl-muted);
+    --home-song-card-bg: transparent;
+    --home-song-card-shadow: none;
+    --home-song-card-hover-shadow: none;
+    --home-song-title: var(--dl-text);
+    --home-song-artist: var(--dl-muted);
+    --home-song-hover-bg: var(--dl-hover);
+}
+html.deep-library .dl-home-header,
+html.deep-library .dl-home-header nav,
+html.deep-library .dl-home-header :is(nav > a, .dl-radio, .dl-radio button),
+html.deep-library .dl-scroll {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+html.deep-library .dl-home-header {
+    justify-content: space-between;
+    margin: 0 0 28px;
+    min-height: 38px;
+    background: transparent !important;
+    border: 0;
+    flex-wrap: wrap;
+}
+html.deep-library .dl-home-header h1 {
+    font-size: 28px;
+    letter-spacing: -.03em;
+    line-height: 1.25;
+    margin: 0;
+}
+html.deep-library .dl-home-header :is(nav > a, .dl-radio) {
+    height: 34px;
+    border: 1px solid var(--dl-line);
+    border-radius: 9px;
+    background: var(--dl-hover);
+    color: var(--dl-text);
+    font-size: 13px;
+    padding-inline: 15px;
+    transition: background-color .16s, border-color .16s;
+}
+html.deep-library .dl-home-header .dl-radio { padding-inline: 1px; gap: 0; }
+html.deep-library .dl-home-header .dl-radio button {
+    font: inherit;
+    padding: 0 10px;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    border-radius: 8px;
+    color: inherit;
+    cursor: pointer;
+}
+html.deep-library .dl-home-header i { color: var(--dl-accent); }
+html.deep-library .dl-home-header nav > a:hover,
+html.deep-library .dl-radio:has(:hover) {
+    border-color: #a4e6df47;
+    background: var(--dl-active);
+}
+html.deep-library .dl-radio a:hover { color: var(--dl-accent); }
+html.deep-library .dl-home-header .dl-radio button:hover { background: var(--dl-hover); }
+
+html.deep-library .dl-home-header ~ .section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 13px;
+    font-size: 19px;
+    line-height: 28px;
+    color: var(--dl-text);
+}
+html.deep-library .dl-home-header ~ .section-title button,
+html.deep-library .dl-home-header ~ .song-list .dl-more {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    color: var(--dl-muted);
+    font: inherit;
+    font-weight: 400;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 8px;
+    min-height: 28px;
+    padding: 0 8px;
+}
+html.deep-library .dl-home-header ~ .section-title .dl-circle {
+    width: 29px;
+    height: 29px;
+    border-radius: 50%;
+    border: 1px solid #d9ffff30;
+    color: var(--dl-text);
+    font-size: 11px;
+}
+html.deep-library .dl-home-header ~ .section-title button:hover,
+html.deep-library .dl-home-header ~ .song-list .dl-more:hover {
+    color: var(--dl-accent);
+    background: var(--dl-active);
+}
+html.deep-library .dl-home-header ~ .section-title .fa-play { margin-left: 2px; font-size: 10px; }
+html.deep-library .dl-expand, html.deep-library .dl-scroll { margin-left: auto; }
+html.deep-library .dl-expand i { font-size: 10px; }
+html.deep-library .dl-home-header ~ .song-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(18px, 3vw, 40px);
+    margin: 0 0 24px;
+    background: none;
+}
+html.deep-library .dl-home-header ~ .song-list .song-item {
+    box-sizing: border-box;
+    min-height: 59px;
+    padding: 7px 8px;
+    gap: 12px;
+    border-radius: 6px;
+    border: 0;
+    border-bottom: 1px solid var(--dl-line);
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+    transition: background-color .16s;
+}
+html.deep-library .dl-home-header ~ .song-list .song-item:is(:hover, :focus-within) {
+    background: var(--dl-hover);
+}
+html.deep-library .dl-home-header ~ .song-list .song-item::before,
+html.deep-library .dl-home-header ~ .song-list .song-item::after { display: none; }
+html.deep-library .dl-home-header ~ .song-list .song-item .song-info { padding: 0; }
+html.deep-library .dl-home-header ~ .song-list .song-cover {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    object-fit: cover;
+}
+html.deep-library .dl-home-header ~ .song-list .song-title { color: var(--dl-text); font-size: 14px; }
+html.deep-library .dl-home-header ~ .song-list .song-artist { color: var(--dl-muted); font-size: 12px; margin-top: 3px; }
+html.deep-library .dl-home-header ~ .song-list .dl-current .song-title { color: var(--dl-accent); }
+html.deep-library .dl-home-header ~ .song-list .song-item.dl-current {
+    background: var(--dl-active);
+    box-shadow: inset 3px 0 var(--dl-accent);
+}
+html.deep-library .dl-duration {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--dl-muted);
+}
+html.deep-library .dl-play-song {
+    position: absolute;
+    inset: 0;
+    border: none;
+    border-radius: inherit;
+    background: transparent;
+    cursor: pointer;
+    z-index: 1;
+}
+html.deep-library .song-item .dl-more { position: relative; z-index: 2; }
+html.deep-library .dl-home-header .dl-radio button { color: var(--dl-text); }
+html.deep-library .dl-empty {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    min-height: 70px;
+    padding: 10px 18px;
+    margin: 14px 0 24px;
+    border-radius: 10px;
+    border: 1px solid var(--dl-line);
+    background: var(--dl-hover);
+    font-size: 14px;
+    color: var(--dl-muted);
+}
+html.deep-library .dl-empty :is(a, button) {
+    color: var(--dl-accent);
+    background: transparent;
+    border: 0;
+    padding: 8px 5px;
+    font: inherit;
+    cursor: pointer;
+}
+html.deep-library .dl-empty :is(a, button):hover { text-decoration: underline; }
+html.deep-library .dl-home-header ~ .song-list:empty { display: none; }
+
+/* 保持横向滚动和 Tab 顺序。滚轮、上一组和下一组共用同一个容器。 */
+html.deep-library .dl-home-header ~ .playlist-grid {
+    --dl-gap: clamp(14px, 1.8vw, 22px);
+    --dl-count: 5;
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: calc((100% + var(--dl-gap)) / var(--dl-count) - var(--dl-gap));
+    gap: var(--dl-gap);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 1px 0 8px;
+    background: transparent;
+}
+html.deep-library .dl-home-header ~ .playlist-grid .playlist-item {
+    padding: 0;
+    scroll-snap-align: start;
+    transform: none;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+html.deep-library .dl-home-header ~ .playlist-grid .playlist-cover-wrap {
+    position: relative;
+    border-radius: 10px;
+    background: var(--dl-raised);
+}
+html.deep-library .dl-home-header ~ .playlist-grid .playlist-cover-wrap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid var(--dl-line);
+    pointer-events: none;
+    transition: border-color .18s;
+}
+html.deep-library .dl-home-header ~ .playlist-grid .playlist-item:is(:hover, :focus-within) .playlist-cover-wrap::after {
+    border-color: #a4e6df80;
+}
+html.deep-library .dl-home-header ~ .playlist-grid .playlist-item:hover .playlist-cover { transform: scale(1.025); }
+html.deep-library .dl-home-header ~ .playlist-grid .playlist-info { padding: 10px 1px 2px; }
+html.deep-library .dl-home-header ~ .playlist-grid :is(.playlist-title, .playlist-description) {
+    white-space: nowrap;
+    overflow: hidden;
+    max-width: 100%;
+    min-height: 0;
+    display: block;
+    text-overflow: ellipsis;
+    line-height: 1.5;
+    margin: 0;
+    color: var(--dl-text);
+    font-weight: 600;
+    font-size: 14px;
+}
+html.deep-library .dl-home-header ~ .playlist-grid .playlist-description {
+    color: var(--dl-muted);
+    font-size: 12px;
+    margin-top: 3px;
+    font-weight: 400;
+}
+@media (max-width: 1050px) {
+    html.deep-library .dl-home-header ~ .playlist-grid { --dl-count: 4; }
+    html.deep-library .dl-home-header ~ .song-list .song-item { gap: 8px; padding-inline: 5px; }
+    html.deep-library .dl-home-header { margin-bottom: 20px; }
+}
+@media (max-width: 810px) {
+    html.deep-library .dl-home-header ~ .playlist-grid { --dl-count: 3; }
+    html.deep-library .dl-home-header ~ .song-list { grid-template-columns: 1fr; }
+}
