@@ -1,0 +1,213 @@
+/* 四个次级路由沿用主区留白，不为歌词、浮层或首页设置样式。 */
+html.deep-library main[data-page="Discover"] .discover-page,
+html.deep-library main[data-page="Ranking"] .ranking-page,
+html.deep-library main[data-page="Radio"] .radio-page { padding: 18px var(--dl-gutter) 24px; }
+
+/* 发现页保留组件按所选标签计算的滑块宽度、位移和键盘焦点。 */
+html.deep-library main[data-page="Discover"] .discover-floating-arona { display: none; }
+html.deep-library main[data-page="Discover"] .discover-switch {
+    --discover-switch-bg: var(--dl-panel);
+    --discover-switch-border: var(--dl-line);
+    --discover-switch-text: var(--dl-muted);
+    --discover-switch-active-bg: var(--dl-active);
+    --discover-switch-active-shadow: none;
+    margin-bottom: 16px;
+    border-radius: 11px;
+}
+html.deep-library main[data-page="Discover"] .switch-item { line-height: 34px; }
+html.deep-library main[data-page="Discover"] .switch-item:is(.active,:hover) { color: var(--dl-accent); }
+html.deep-library main[data-page="Discover"] .discover-page :is(.discover-playlist-content,.discover-new-album-content) {
+    --discover-category-bg: transparent;
+    --discover-category-border: transparent;
+    --discover-category-shadow: none;
+    --discover-main-bg: var(--dl-panel);
+    --discover-main-text: var(--dl-muted);
+    --discover-sub-bg: var(--dl-panel);
+    --discover-sub-text: var(--dl-muted);
+    --discover-sub-border: var(--dl-line);
+    --discover-card-bg: transparent;
+    --discover-card-shadow: none;
+    --discover-title-text: var(--dl-text);
+    --discover-meta-text: var(--dl-muted);
+}
+html.deep-library main[data-page="Discover"] .category-container { padding: 0; margin-bottom: 20px; }
+html.deep-library main[data-page="Discover"] .main-categories { display: flex; overflow-x: auto; scrollbar-width: thin; }
+html.deep-library main[data-page="Discover"] .main-category-button { flex: 1 0 auto; }
+html.deep-library main[data-page="Discover"] .main-category-button.active { color: var(--dl-bg) !important; }
+html.deep-library main[data-page="Discover"] .music-grid .music-card { padding: 0; text-align: start; background: transparent; }
+html.deep-library main[data-page="Discover"] .music-card:hover { transform: none; box-shadow: none; }
+html.deep-library main[data-page="Discover"] .music-info h3 { margin: 8px 0 4px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.deep-library main[data-page="Discover"] .music-card:hover h3 { color: var(--dl-accent); }
+html.deep-library main[data-page="Discover"] .music-info p { margin: 0; line-height: 1.5; }
+html.deep-library main[data-page="Discover"] .discover-page .discover-new-song-content {
+    --discover-page-bg: var(--dl-panel);
+    --discover-page-border: var(--dl-line);
+    --discover-page-text: var(--dl-text);
+    --discover-page-muted: var(--dl-muted);
+    --discover-placeholder-bg: var(--dl-panel);
+    --discover-placeholder-text: var(--dl-muted);
+}
+html.deep-library main[data-page="Discover"] .pagination { flex-wrap: wrap; }
+html.deep-library main[data-page="Discover"] .pagination button:is(.active,:hover:not(:disabled)) { background: var(--dl-active); color: var(--dl-accent); }
+html.deep-library main[data-page="Discover"] .song-section .song-list {
+    --search-result-text: var(--dl-text);
+    --search-result-secondary: var(--dl-muted);
+    --search-result-meta-muted: var(--dl-muted);
+    background: transparent;
+}
+html.deep-library main[data-page="Discover"] .song-section .result-item { border-color: var(--dl-line); }
+html.deep-library main[data-page="Discover"] .song-section .result-item:hover { background: var(--dl-hover); }
+html.deep-library main[data-page="Discover"] .song-section .original-tag { color: var(--dl-bg); }
+
+/* 独立榜单和发现页内嵌榜单复用同一组件，保留每个榜单自身的滚动和按需加载。 */
+html.deep-library main:is([data-page="Ranking"],[data-page="Discover"]) :is(.ranking-page,.discover-page) .ranking-container {
+    --ranking-surface: var(--dl-panel);
+    --ranking-surface-soft: var(--dl-raised);
+    --ranking-surface-muted: var(--dl-hover);
+    --ranking-hover-surface: var(--dl-hover);
+    --ranking-chip-hover: var(--dl-active);
+    --ranking-text: var(--dl-text);
+    --ranking-text-secondary: var(--dl-muted);
+    --ranking-text-muted: var(--dl-muted);
+    --ranking-border: var(--dl-line);
+    --ranking-scroll-thumb: #a9bec64d;
+    --ranking-play-bg: var(--dl-text);
+    --ranking-play-shadow: none;
+    --ranking-card-shadow: 0 0 0 1px var(--dl-line);
+    --ranking-card-shadow-hover: var(--ranking-card-shadow);
+    --ranking-selector-fade: linear-gradient(transparent,var(--dl-panel));
+}
+html.deep-library main:is([data-page="Ranking"],[data-page="Discover"]) .rank-chip { background: var(--dl-raised); border-color: var(--dl-line); }
+html.deep-library main:is([data-page="Ranking"],[data-page="Discover"]) .rank-chip:is(:hover,.active) { background: var(--dl-active) !important; color: var(--dl-accent); transform: none; }
+html.deep-library main:is([data-page="Ranking"],[data-page="Discover"]) .rank-chip.active { border-color: var(--dl-accent); }
+html.deep-library main:is([data-page="Ranking"],[data-page="Discover"]) .ranking-list { grid-template-columns: repeat(auto-fit,minmax(min(100%,390px),1fr)); }
+html.deep-library main:is([data-page="Ranking"],[data-page="Discover"]) .ranking-item { background: var(--dl-panel) !important; transform: none; }
+html.deep-library main:is([data-page="Ranking"],[data-page="Discover"]) .rank-header { padding: 14px 66px 14px 16px; background: linear-gradient(110deg,var(--dl-active),transparent); }
+html.deep-library main:is([data-page="Ranking"],[data-page="Discover"]) .rank-cover { width: 68px; height: 68px; flex: none; }
+html.deep-library main:is([data-page="Ranking"],[data-page="Discover"]) .rank-info { margin-left: 14px; min-width: 0; overflow-wrap: anywhere; }
+html.deep-library main:is([data-page="Ranking"],[data-page="Discover"]) .rank-title { color: var(--dl-text) !important; font-size: 18px; }
+html.deep-library main:is([data-page="Ranking"],[data-page="Discover"]) .rank-play-btn i { color: var(--dl-bg); font-size: 16px; }
+html.deep-library main:is([data-page="Ranking"],[data-page="Discover"]) .ranking-item .song-list { background: transparent !important; scrollbar-color: var(--ranking-scroll-thumb) transparent; }
+html.deep-library main:is([data-page="Ranking"],[data-page="Discover"]) .ranking-item .song-item { background: transparent; padding: 8px 4px; border-bottom: 1px solid var(--dl-line); }
+html.deep-library main:is([data-page="Ranking"],[data-page="Discover"]) .ranking-item .song-item:hover { background: var(--dl-hover); }
+html.deep-library main:is([data-page="Ranking"],[data-page="Discover"]) .ranking-item .song-cover { width: 38px; height: 38px; margin: 0 10px; }
+html.deep-library main:is([data-page="Ranking"],[data-page="Discover"]) .song-rank { width: 28px; font-variant-numeric: tabular-nums; }
+html.deep-library main:is([data-page="Ranking"],[data-page="Discover"]) .song-index.top-three { -webkit-text-fill-color: var(--dl-heart); background: none; }
+
+/* 登录页随内容增高；二维码保留白色静区，错误、禁用及等待状态独立可见。 */
+html.deep-library main[data-page="Login"] .login-page {
+    box-sizing: border-box; height: auto; min-height: calc(100vh - 162px);
+    padding: 20px var(--dl-gutter); background: transparent;
+}
+html.deep-library main[data-page="Login"] .login-container {
+    box-sizing: border-box; width: 424px; padding: 24px 26px 6px; border-radius: 16px;
+    border: 1px solid var(--dl-line); background: var(--dl-panel); box-shadow: 0 16px 44px #0003;
+}
+html.deep-library main[data-page="Login"] .login-container::before,
+html.deep-library main[data-page="Login"] .login-container h2::after { content: none; }
+html.deep-library main[data-page="Login"] .login-container h2 { color: var(--dl-text); margin: 14px 0 20px; font-size: 21px; }
+html.deep-library main[data-page="Login"] :is(.segmented-control,.disclaimer,.empty-container) { background: var(--dl-hover); border-color: var(--dl-line); box-shadow: none; }
+html.deep-library main[data-page="Login"] :is(.segmented-button,.selection-tip,.disclaimer,.register-link,.clear-button,.qr-login p,.empty-text) { color: var(--dl-muted); }
+html.deep-library main[data-page="Login"] .segmented-button { background: transparent; }
+html.deep-library main[data-page="Login"] .segmented-button:not(:last-child)::after { background: var(--dl-line); }
+html.deep-library main[data-page="Login"] .segmented-button:is(.active,:hover) { background: var(--dl-active); color: var(--dl-accent); box-shadow: none; }
+html.deep-library main[data-page="Login"] .login-form .form-input { min-width: 0; color: var(--dl-text); background: var(--dl-bg); border-color: var(--dl-line); padding-right: 36px; }
+html.deep-library main[data-page="Login"] .form-input::placeholder { color: var(--dl-muted); }
+html.deep-library main[data-page="Login"] .login-form .form-input:focus { border-color: var(--dl-accent); box-shadow: 0 0 0 2px var(--dl-active); }
+html.deep-library main[data-page="Login"] .login-form .has-error .form-input { border-color: var(--dl-heart); }
+html.deep-library main[data-page="Login"] .error-message { color: var(--dl-heart); }
+html.deep-library main[data-page="Login"] .login-form :is(.primary-button,.append-button),
+html.deep-library main[data-page="Login"] :is(.vip-badge,.svip-badge),
+html.deep-library main[data-page="Login"] .disclaimer::before { background: var(--dl-accent); color: var(--dl-bg); box-shadow: none; }
+html.deep-library main[data-page="Login"] .login-form button:disabled { opacity: .6; }
+html.deep-library main[data-page="Login"] .login-form .loading-spinner { border-color: #0b191f33; border-top-color: var(--dl-bg); }
+html.deep-library main[data-page="Login"] .qr-login .qr-code { background: white; border-color: white; transform: none; box-shadow: none; }
+
+/* 主线新增的电台，1.7.0 无对应路由。 */
+html.deep-library main[data-page="Radio"] .page-route-view .radio-page {
+    --radio-card-bg: var(--dl-panel);
+    --radio-card-border: var(--dl-line);
+    --radio-card-shadow: none;
+    --radio-name-color: var(--dl-text);
+    --radio-muted-color: var(--dl-muted);
+    --radio-tab-bg: var(--dl-raised);
+    --radio-tab-border: var(--dl-line);
+    --radio-empty-color: var(--dl-muted);
+}
+html.deep-library main[data-page="Radio"] .radio-page .personal-fm-card { background: linear-gradient(125deg,#194448,var(--dl-panel)); border: 1px solid var(--dl-line); padding: 22px; margin-bottom: 22px; }
+html.deep-library main[data-page="Radio"] .personal-fm-card .fm-pool-switch { flex-wrap: wrap; }
+html.deep-library main[data-page="Radio"] .radio-page :is(.fm-play-button,.pool-chip.active,.continue-play,.category-tab.active,.mark-tab.active) { color: var(--dl-bg); background: var(--dl-accent); }
+html.deep-library main[data-page="Radio"] .radio-page :is(.heart-button.on,.fav-button.on) { color: var(--dl-heart); background: var(--dl-panel); }
+
+/* 标签的焦点线放在内部，避免被圆角裁掉。 */
+html.deep-library main:is([data-page="Radio"],[data-page="Ranking"],[data-page="Discover"],[data-page="Login"]) button:focus-visible { outline: 2px solid var(--dl-accent); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) {
+    html.deep-library main[data-page="Discover"] :is(.discover-switch,.main-categories)::before,
+    html.deep-library main:is([data-page="Discover"],[data-page="Ranking"]) .rank-selector-wrapper { transition: none; }
+    html.deep-library main[data-page="Radio"] .personal-fm-card .bar { animation: none; }
+}
+
+/* 首次启动时保留完整条款与原有的两个操作。小窗可滚动，按钮和文字不被插画盖住。 */
+/* Electron 的声明事件可能晚于引导；声明关闭时才恢复原步骤。 */
+html.deep-library body:has(.user-agreement-guide) > .onboarding-overlay { display: none; }
+html.dark.deep-library .modal-overlay:has(> .user-agreement-guide) {
+    z-index: 3200;
+    background: #031117c9;
+}
+html.dark.deep-library .modal-content.user-agreement-guide {
+    box-sizing: border-box;
+    width: min(760px, calc(100vw - 48px));
+    max-height: calc(100vh - 72px);
+    overflow: auto;
+    padding: 22px 28px;
+    background: var(--dl-panel) !important;
+    color: var(--dl-text) !important;
+    border: 1px solid var(--dl-line);
+    border-radius: 14px;
+}
+html.deep-library .user-agreement-guide .modal-banner {
+    max-height: 48px;
+    top: 8px;
+    object-fit: contain;
+    object-position: right;
+}
+html.deep-library .user-agreement-guide h2 { margin: 0 0 20px; font-size: 22px; color: var(--dl-text); }
+html.deep-library .user-agreement-guide p { font-size: 14px; line-height: 1.65; margin: 10px 0; overflow-wrap: anywhere; }
+html.deep-library .user-agreement-guide .button-group { gap: 12px; justify-content: flex-end; margin-top: 22px; }
+html.deep-library .user-agreement-guide .button-group button,
+html.deep-library .onboarding-card .onboarding-actions .primary {
+    background: var(--dl-accent) !important;
+    color: var(--dl-bg) !important;
+    border-radius: 8px;
+    min-width: 86px;
+    font-weight: 600;
+}
+html.deep-library .user-agreement-guide .button-group button:last-child,
+html.deep-library .onboarding-card .step-actions button:not(.primary) {
+    background: var(--dl-raised) !important;
+    color: var(--dl-text) !important;
+    border: 1px solid var(--dl-line) !important;
+}
+html.deep-library .onboarding-overlay .onboarding-card {
+    background: var(--dl-panel) !important;
+    color: var(--dl-text) !important;
+    border: 1px solid var(--dl-line);
+    border-radius: 12px;
+}
+html.deep-library .onboarding-card :is(p,.text-button,.onboarding-progress) { color: var(--dl-muted) !important; }
+html.deep-library .onboarding-overlay .onboarding-highlight {
+    box-sizing: border-box;
+    background: transparent;
+    border-color: var(--dl-accent);
+    box-shadow: 0 0 0 9999px #030f15a6;
+}
+html.deep-library :is(.user-agreement-guide,.onboarding-actions) button:focus-visible { outline: 2px solid var(--dl-accent); outline-offset: 3px; }
+html.deep-library :is(.user-agreement-guide,.onboarding-actions) button:hover:not(:disabled) { filter: brightness(1.12); }
+
+html.dark.deep-library main[data-page="Login"] .dl-login-logo {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 12px;
+    border-radius: 14px;
+    object-fit: contain;
+}
