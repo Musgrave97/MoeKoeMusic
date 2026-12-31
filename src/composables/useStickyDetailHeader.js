@@ -1,4 +1,4 @@
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { inject, computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const EXPANDED_HEIGHT = 220;
@@ -14,17 +14,37 @@ const SPACER_COLLAPSE_OFFSET = 20;
 const COLLAPSED_THRESHOLD = 0.86;
 
 export const useStickyDetailHeader = () => {
+    const deepLibrary = inject('deepLibrary', ref(false));
+    const showDetails = ref(false);
+    const compactHeader = computed(() => deepLibrary.value && !showDetails.value);
     const scrollTop = ref(0);
     const listHeaderHeight = ref(0);
     let scrollContainer = null;
     let listHeaderElement = null;
     let listHeaderObserver = null;
 
+    const toggleDetails = () => {
+        if (scrollContainer) scrollContainer.scrollTop = 0;
+        scrollTop.value = 0;
+        showDetails.value = !showDetails.value;
+    };
+
+    // 列表在滚动容器内部，首行的文档偏移量还包含导航与吸顶区域。
+    const scrollToTrack = (container, list, index, itemSize) => {
+        const offset = container.scrollTop + list.getBoundingClientRect().top - container.getBoundingClientRect().top;
+        const centered = offset + (index + 0.5) * itemSize - container.clientHeight / 2;
+        const original = offset + Math.max(0, index - 5) * itemSize;
+        container.scrollTo({
+            top: Math.max(0, deepLibrary.value ? centered : original),
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+        });
+    };
+
     const collapseDistance = Math.max(1, EXPANDED_HEIGHT - COLLAPSED_HEIGHT);
-    const progress = computed(() => clamp(scrollTop.value / collapseDistance));
-    const currentCoverSize = computed(() => COVER_SIZE - (COVER_SIZE - COLLAPSED_COVER_SIZE) * progress.value);
-    const currentTitleSize = computed(() => TITLE_SIZE - (TITLE_SIZE - COLLAPSED_TITLE_SIZE) * progress.value);
-    const currentListTitleSize = computed(() => LIST_TITLE_SIZE - (LIST_TITLE_SIZE - COLLAPSED_LIST_TITLE_SIZE) * progress.value);
+    const progress = computed(() => compactHeader.value ? 0 : clamp(scrollTop.value / collapseDistance));
+    const currentCoverSize = computed(() => compactHeader.value ? 36 : COVER_SIZE - (COVER_SIZE - COLLAPSED_COVER_SIZE) * progress.value);
+    const currentTitleSize = computed(() => compactHeader.value ? 26 : TITLE_SIZE - (TITLE_SIZE - COLLAPSED_TITLE_SIZE) * progress.value);
+    const currentListTitleSize = computed(() => deepLibrary.value ? 17 : LIST_TITLE_SIZE - (LIST_TITLE_SIZE - COLLAPSED_LIST_TITLE_SIZE) * progress.value);
     const expandedRatio = computed(() => 1 - progress.value);
     const detailsOpacity = computed(() => clamp(1 - progress.value * 1.2));
 
@@ -89,7 +109,7 @@ export const useStickyDetailHeader = () => {
     }));
 
     const spacerStyle = computed(() => ({
-        height: `${EXPANDED_HEIGHT - COLLAPSED_HEIGHT - progress.value * SPACER_COLLAPSE_OFFSET}px`
+        height: compactHeader.value ? 0 : `${EXPANDED_HEIGHT - COLLAPSED_HEIGHT - progress.value * SPACER_COLLAPSE_OFFSET}px`
     }));
 
     const coverStyle = computed(() => ({
@@ -114,7 +134,7 @@ export const useStickyDetailHeader = () => {
 
     const listTitleStyle = computed(() => ({
         fontSize: `${currentListTitleSize.value}px`,
-        margin: `${expandedRatio.value * 0.83}em 0`
+        margin: deepLibrary.value ? 0 : `${expandedRatio.value * 0.83}em 0`
     }));
 
     const collapsedActionsStyle = computed(() => ({
@@ -132,6 +152,10 @@ export const useStickyDetailHeader = () => {
     }));
 
     return {
+        deepLibrary,
+        compactHeader,
+        toggleDetails,
+        scrollToTrack,
         headerStyle,
         spacerStyle,
         coverStyle,
