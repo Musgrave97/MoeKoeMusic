@@ -1,22 +1,26 @@
-/* 深海资料库。原配色由组件保存，切换预设只改变显示。 */
+/* 深海资料库 · 黛青山。选中背景用原色，进度与焦点用浅色，保留用户原主题。 */
 html.deep-library {
     color-scheme: dark;
-    --dl-bg: #0b191f;
-    --dl-panel: #10232b;
-    --dl-raised: #162e37;
-    --dl-text: #eef6f6;
-    --dl-muted: #a9bec6;
-    --dl-accent: #a4e6df;
-    --dl-heart: #ff9886;
-    --dl-line: #c1eaf018;
-    --dl-hover: #e3faff0d;
-    --dl-active: #88dfd526;
+    --dl-bg: #162b37;
+    --dl-panel: #1c3645;
+    --dl-raised: #264758;
+    --dl-text: #f1f6f8;
+    --dl-muted: #bbcfda;
+    --dl-accent: #b4dcee;
+    --dl-heart: #f2b5a4;
+    --dl-line: #c7dfeb20;
+    --dl-hover: #dbeef610;
+    --dl-active: #2e5a6f;
+    --dl-player: #102532;
+    --dl-rim: rgba(var(--primary-color-rgb), .3);
+    --dl-rim-strong: rgba(var(--primary-color-rgb), .46);
+    --dl-heart-hover: #f2b5a41a;
     --dl-gutter: clamp(20px, 2.85vw, 34px);
     --dl-header: 66px;
     --dl-footer: 82px;
     /* 原主题将这些变量设在根元素的行内样式上。 */
     --primary-color: var(--dl-accent) !important;
-    --primary-color-rgb: 164, 230, 223 !important;
+    --primary-color-rgb: 180, 220, 238 !important;
     --secondary-color: var(--dl-raised) !important;
     --text-color: var(--dl-text) !important;
     --background-color: var(--dl-bg) !important;
@@ -26,7 +30,7 @@ html.deep-library {
     --border-color: var(--dl-line) !important;
     --hover-color: var(--dl-hover) !important;
     --color-secondary-bg-for-transparent: var(--dl-hover) !important;
-    --color-box-shadow: #00121940 !important;
+    --color-box-shadow: #06151f45 !important;
 }
 
 html.dark.deep-library {
@@ -39,9 +43,9 @@ html.dark.deep-library {
 html.dark.deep-library body {
     color: var(--dl-text);
     background:
-        radial-gradient(ellipse at 24% -20%, #04454d42, transparent 65%),
-        radial-gradient(ellipse at 100% 0, #6f948d12, transparent 42%),
-        radial-gradient(ellipse at 15% 108%, #d5c9ab12, transparent 44%), var(--dl-bg);
+        radial-gradient(ellipse at 24% -20%, #2e5a6f63, transparent 65%),
+        radial-gradient(ellipse at 100% 0, #789bae1c, transparent 42%),
+        radial-gradient(ellipse at 15% 108%, #c2d7db0b, transparent 44%), var(--dl-bg);
     -webkit-font-smoothing: antialiased;
 }
 
@@ -70,12 +74,12 @@ html.deep-library .side-top-actions {
     padding: 0 140px 0 calc(var(--dl-gutter) - 5px);
     gap: 18px;
     border: 0;
-    background: linear-gradient(90deg, #0a232a, #102429);
+    background: linear-gradient(90deg, #203f50, #1a3443);
 }
 
 html.deep-library .side-top-actions::before { right: 134px; }
 html.deep-library .side-top-actions .side-action-buttons { gap: 4px; }
-html.deep-library .side-action-button:disabled { color: #8198a2; opacity: .65; }
+html.deep-library .side-action-button:disabled { color: #9eb6c3; opacity: .65; }
 html.deep-library .side-action-button:not(:disabled):hover { color: var(--dl-accent); background: var(--dl-hover); }
 html.deep-library .side-top-actions .side-recognize-button { display: none; }
 
@@ -88,7 +92,7 @@ html.deep-library .side-top-actions .side-top-search:focus-within {
     gap: 10px;
     justify-content: flex-start;
     box-sizing: border-box;
-    background: #deffff0a;
+    background: #e2f2fa0c;
     border: 1px solid var(--dl-line);
     border-radius: 10px;
 }
@@ -136,7 +140,7 @@ html.deep-library #closeBtn::before { content: "×"; font: 22px/1 'Segoe UI', sa
 
 /* 导航保持原生的折叠、歌单切换和账户菜单。 */
 html.deep-library.dark :is(.side-top-actions, .side-navigation) {
-    --side-surface: #09191f;
+    --side-surface: #122733;
     --side-text: var(--dl-text);
     --side-muted: var(--dl-muted);
     --side-action-icon: var(--dl-muted);
@@ -147,7 +151,7 @@ html.deep-library .side-navigation {
     box-sizing: border-box;
     width: var(--side-navigation-width);
     box-shadow: none;
-    background: linear-gradient(150deg, #0a1b20, #09151d);
+    background: linear-gradient(150deg, #172f3c, #10232e);
     border-color: var(--dl-line);
 }
 html.deep-library body:not(.player-bar-content-layout) .side-navigation { bottom: var(--dl-footer); }
@@ -250,14 +254,14 @@ html.deep-library main.app-main-scroll:has(.settings-page) {
 html.dark.deep-library .settings-page {
     margin: 14px var(--dl-gutter) 0;
     border-radius: 12px;
-    background: #0b191f80;
+    background: #162b3780;
     border: 1px solid var(--dl-line);
     box-shadow: none;
 }
 html.dark.deep-library .settings-sidebar {
     flex: 0 0 clamp(132px, 14vw, 175px);
     padding: 11px 0;
-    background: #10232bb0;
+    background: #1c3645b0;
     border-right: 1px solid var(--dl-line);
     box-shadow: none;
 }
@@ -285,22 +289,22 @@ html.deep-library .settings-cards .setting-card {
 html.deep-library .settings-cards .setting-card:hover {
     transform: none;
     background: var(--dl-raised);
-    border-color: #a4e6df44;
+    border-color: var(--dl-rim);
     box-shadow: none;
 }
 html.deep-library .settings-cards .setting-card-header { color: var(--dl-text); font-size: 14px; }
 html.deep-library .settings-cards .setting-card-value {
-    background: #030f163d;
+    background: #091c293d;
     color: var(--dl-muted);
     font-size: 13px;
     min-height: 36px;
     padding: 6px 10px;
     box-sizing: border-box;
 }
-html.deep-library .settings-cards .setting-switch { background: #3f5a63; box-shadow: none; }
+html.deep-library .settings-cards .setting-switch { background: #4d6978; box-shadow: none; }
 html.deep-library .settings-cards .setting-switch.active { background: var(--dl-accent); }
 html.deep-library .settings-cards .setting-switch.active .setting-switch-thumb { background: var(--dl-panel); }
-html.deep-library .settings-cards .deep-library-switch { border-color: #a4e6df66; }
+html.deep-library .settings-cards .deep-library-switch { border-color: var(--dl-rim-strong); }
 html.deep-library :is(.context-menu, .context-menu .submenu, .modal-content, .update-dialog, .settings-page .modal) {
     background-color: var(--dl-panel);
     border: 1px solid var(--dl-line);
