@@ -1,5 +1,23 @@
 <template>
-    <section class="home-recommendations-section">
+    <header v-if="deepLibrary" class="dl-home-header">
+        <h1>{{ $t('shou-ye') }}</h1>
+        <nav aria-label="推荐入口">
+            <div class="dl-radio">
+                <button type="button" :title="'播放 · ' + radioSubtitle" @click="playFM">
+                    <i class="fas fa-broadcast-tower"></i>
+                </button>
+                <router-link to="/radio">MoeKoe Radio</router-link>
+                <button type="button" :aria-label="'切换电台类型 · ' + radioSubtitle" :title="'切换电台类型 · ' + radioSubtitle" @click="toggleMode">
+                    <i class="fas fa-random"></i>
+                </button>
+            </div>
+            <router-link to="/ranking"><i class="fas fa-chart-bar"></i> 排行榜</router-link>
+            <router-link :to="{ path: '/PlaylistDetail', query: { global_collection_id: 'collection_3_25230245_24_0' } }">
+                <i class="fas fa-compact-disc"></i> 精选歌单
+            </router-link>
+        </nav>
+    </header>
+    <section v-else class="home-recommendations-section">
         <h2 class="section-title recommend-title" role="button" tabindex="0" @click="toggleRecommendCardStyle"
             @keydown.enter.prevent="toggleRecommendCardStyle" @keydown.space.prevent="toggleRecommendCardStyle">
             {{ $t('tui-jian') }}
@@ -121,7 +139,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
+import { computed, inject, ref } from "vue";
 import { useRouter } from "vue-router";
 import { get } from '../../utils/request';
 
@@ -135,6 +153,7 @@ const goToRadio = () => {
     router.push('/radio');
 };
 
+const deepLibrary = inject('deepLibrary', ref(false));
 const RECOMMEND_CARD_STYLE_KEY = 'homeRecommendCardStyle';
 const recommendCardStyle = ref(localStorage.getItem(RECOMMEND_CARD_STYLE_KEY) === 'icon' ? 'icon' : 'image');
 const currentMode = ref('1');
