@@ -8,8 +8,8 @@
 html.dark.deep-library .detail-page {
     --dl-thumb: 34px;
     --dl-thumb-gap: 12px;
-    --dl-size-column: 94px;
-    --dl-time-column: 86px;
+    --dl-size-column: 108px;
+    --dl-time-column: 90px;
     color: var(--dl-text);
 }
 
@@ -306,7 +306,7 @@ html.dark.deep-library .detail-page .track-list-container :is(.track-timelen, .t
 }
 
 html.dark.deep-library .detail-page .track-list .li .track-title {
-    font-size: 14px;
+    font-size: .9rem;
     font-weight: 600;
     color: var(--dl-text);
 }
@@ -332,7 +332,7 @@ html.dark.deep-library .detail-page .track-list .track-cover-overlay {
 
 html.dark.deep-library .detail-page .track-list .track-title .icon {
     font-size: 10px;
-    line-height: 15px;
+    line-height: 1.2;
     font-weight: 500;
     padding-inline: 4px;
     border-radius: 4px;
@@ -848,7 +848,7 @@ html.dark.deep-library .library-page .music-grid a:focus-visible {
     html.dark.deep-library .detail-page {
         --dl-thumb: 34px;
         --dl-thumb-gap: 8px;
-        --dl-size-column: 80px;
+        --dl-size-column: 96px;
         --dl-time-column: 72px;
     }
 
@@ -1076,3 +1076,47 @@ html.dark.deep-library main:is([data-page="LocalMusic"], [data-page="CloudDrive"
     display: none;
 }
 html.dark.deep-library .detail-page .track-list .li > .track-title { font-weight: 500; }
+
+/* 这两处标题使用内联尺寸。紧凑模式下给放大的标题留出整行高度。 */
+html.dark.deep-library .detail-page.dl-compact .detail-sliver-header .info .title {
+    font-size: clamp(1.3rem, 2.6vw, 1.55rem) !important;
+    line-height: 1.15;
+}
+html.dark.deep-library .detail-page .track-list-header .track-list-title {
+    font-size: 1.05rem !important;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+html.dark.deep-library .detail-page .track-list-header-row > div {
+    line-height: 1.3;
+}
+html.dark.deep-library .detail-page .track-list .li :is(.track-artist, .track-album) {
+    font-size: .8rem;
+}
+html.dark.deep-library .detail-page .track-list .track-title .icon {
+    font-size: .7rem;
+}
+
+/* 展开封面后，标题跟随详情区域的真实高度收缩，滚动时保持与封面对齐。 */
+html.dark.deep-library .detail-page:not(.dl-compact) .detail-sliver-header > .info {
+    container-type: size;
+    min-width: 0;
+}
+html.dark.deep-library .detail-page:not(.dl-compact) .detail-sliver-header .info .title {
+    font-size: clamp(1.2rem, 1rem + 10cqh, 2rem) !important;
+    line-height: 1.12;
+}
+html.dark.deep-library .detail-page:not(.dl-compact) .expanded-info :is(.subtitle, .folder-info, .description, .storage-info, .actions) {
+    margin-block: 4px 0;
+}
+html.dark.deep-library .detail-page:not(.dl-compact) .detail-sliver-header .actions button {
+    padding-block: 5px;
+}
+@media (max-width: 1030px) {
+    html.dark.deep-library .detail-page:not(.dl-compact) .detail-sliver-header :is(.subtitle, .description, .folder-path, .storage-text) {
+        line-height: 1.23;
+    }
+    html.dark.deep-library .detail-page:not(.dl-compact) .detail-sliver-header .description:not(.collapsible) {
+        font-size: .8rem;
+    }
+}
