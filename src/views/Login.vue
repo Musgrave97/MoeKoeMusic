@@ -1,7 +1,8 @@
 <template>
   <div class="login-page">
     <div class="login-container">
-      <img src="https://www.kugou.com/yy/static/images/play/logo.png" alt="App Logo" class="logo" />
+      <img v-if="deepLibrary" :src="'./assets/images/ico.png'" alt="MoeKoe Music" class="logo dl-login-logo" />
+            <img v-else src="https://www.kugou.com/yy/static/images/play/logo.png" alt="酷狗音乐" class="logo" />
       <h2>{{ $t('deng-lu-ni-de-ku-gou-zhang-hao') }}</h2>
       <div class="logintype-menu">
         <div class="segmented-control">
@@ -117,7 +118,7 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue';
+import { inject, ref, reactive } from 'vue';
 import { get } from '../utils/request';
 import { MoeAuthStore } from '../stores/store';
 import { useRouter, useRoute } from 'vue-router';
@@ -187,6 +188,7 @@ const validateField = (field, value) => {
 };
 
 const qrKey = ref('');
+const deepLibrary = inject('deepLibrary', ref(false));
 const qrCode = ref('');
 const tips = ref(t('qing-shi-yong-ku-gou-sao-miao-er-wei-ma-deng-lu'));
 const isSendingCaptcha = ref(false);
