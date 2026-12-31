@@ -1,7 +1,7 @@
 <template>
     <div class="side-top-actions" :class="{ collapsed: isCollapsed }">
         <div class="side-action-buttons">
-            <button class="side-action-button" title="折叠/展开" @click="toggleCollapse">
+            <button class="side-action-button" title="折叠/展开" :aria-expanded="!isCollapsed" @click="toggleCollapse">
                 <i :class="isCollapsed ? 'fas fa-indent' : 'fas fa-outdent'"></i>
             </button>
             <button class="side-action-button" title="后退" @click="goBack" :disabled="!canGoBack">
@@ -17,16 +17,21 @@
                 <i class="fas fa-microphone"></i>
             </button>
         </div>
-        <div class="side-top-search">
+        <div class="side-top-search" role="search">
             <i class="fas fa-search"></i>
-            <input v-model="searchQuery" type="text" :placeholder="$t('sou-suo-yin-le-ge-shou-ge-dan')"
+            <input v-model="searchQuery" type="text" :aria-label="$t('sou-suo-yin-le-ge-shou-ge-dan')"
+                :placeholder="$t('sou-suo-yin-le-ge-shou-ge-dan')"
                 :readonly="searchMode === 'recommend'" @click="getSearch" @keydown.enter="getSearch">
         </div>
     </div>
 
     <aside class="side-navigation" :class="{ collapsed: isCollapsed }">
+        <router-link v-if="deepLibrary" to="/" class="dl-wordmark" aria-label="MoeKoe Music">
+            <i aria-hidden="true"></i><span v-show="!isCollapsed">MoeKoe</span>
+        </router-link>
         <div class="side-profile">
-            <router-link :to="!isCollapsed ? '/library' : '/settings'" class="side-profile-link">
+            <router-link :to="!isCollapsed ? '/library' : '/settings'" class="side-profile-link"
+                :title="isCollapsed ? $t('she-zhi') : (MoeAuth.UserInfo?.nickname || $t('deng-lu'))">
                 <img :src="MoeAuth.UserInfo ? MoeAuth.UserInfo.pic : './assets/images/profile.jpg'"
                     alt="Profile Picture">
                 <div class="side-profile-info">
@@ -34,7 +39,10 @@
                     <small>{{ MoeAuth.isAuthenticated ? 'Hi,欢迎回来!' : 'MoeKoe Music' }}</small>
                 </div>
             </router-link>
-            <button class="side-profile-menu-button" @click.stop="toggleProfile">
+            <router-link v-if="deepLibrary && !isCollapsed" to="/settings" class="dl-settings" :title="$t('she-zhi')">
+                <i class="fas fa-sliders-h"></i>
+            </router-link>
+            <button class="side-profile-menu-button" title="账户菜单" :aria-expanded="showProfile" @click.stop="toggleProfile">
                 <i class="fas fa-ellipsis-h"></i>
             </button>
         </div>
@@ -70,9 +78,10 @@
         </transition>
 
         <div class="side-navigation-main">
-            <div class="side-search">
+            <div v-if="!deepLibrary" class="side-search">
                 <i class="fas fa-search" @click="isCollapsed && $router.push('/search/recommend')"></i>
-                <input v-model="searchQuery" type="text" :placeholder="$t('sou-suo-yin-le-ge-shou-ge-dan')"
+                <input v-model="searchQuery" type="text" :aria-label="$t('sou-suo-yin-le-ge-shou-ge-dan')"
+                :placeholder="$t('sou-suo-yin-le-ge-shou-ge-dan')"
                     :readonly="searchMode === 'recommend'" @click="getSearch" @keydown.enter="getSearch">
             </div>
 
@@ -85,7 +94,16 @@
             </nav>
 
             <div class="side-section">
-                <div class="side-section-title">{{ $t('yin-le-ku') }}</div>
+                <div class="side-section-title">{{ deepLibrary ? '我的音乐' : $t('yin-le-ku') }}</div>
+                <template v-if="deepLibrary">
+                    <router-link to="/library" class="side-link" :title="$t('yin-le-ku')">
+                        <i class="fas fa-book-open"></i><span>{{ $t('yin-le-ku') }}</span>
+                    </router-link>
+                    <router-link v-if="favorites" :to="getPlaylistTo(favorites)" class="side-link side-playlist-link dl-favorites"
+                        :class="{ active: isActivePlaylist(favorites) }" title="我喜欢的">
+                        <i class="far fa-heart"></i><span>我喜欢的</span>
+                    </router-link>
+                </template>
                 <router-link to="/CloudDrive" class="side-link" title="我的云盘">
                     <i class="fas fa-cloud"></i>
                     <span>我的云盘</span>
@@ -121,7 +139,7 @@
 
                 <div class="side-playlist-list">
                     <router-link
-                        v-for="playlist in activePlaylistTab === 'own' ? userPlaylists : collectedPlaylists"
+                        v-for="playlist in visiblePlaylists"
                         :key="`${activePlaylistTab}-${playlist.listid}`" :to="getPlaylistTo(playlist)"
                         class="side-link side-playlist-link" :class="{ active: isActivePlaylist(playlist) }"
                         :title="playlist.name">
@@ -129,7 +147,7 @@
                         <span>{{ playlist.name }}</span>
                     </router-link>
                     <div
-                        v-if="(activePlaylistTab === 'own' ? userPlaylists : collectedPlaylists).length === 0"
+                        v-if="visiblePlaylists.length === 0"
                         class="side-playlist-empty">
                         暂无歌单
                     </div>
@@ -152,7 +170,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { inject, computed, ref, onMounted, onUnmounted, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { get } from '../utils/request';
@@ -183,11 +201,19 @@ const removeAfterEach = router.afterEach(() => {
     updateNavigationStatus();
 });
 
-const mainLinks = [
+const deepLibrary = inject('deepLibrary', ref(false));
+const favorites = computed(() => userPlaylists.value.find(list => list.name === '我喜欢'));
+const visiblePlaylists = computed(() => {
+    if (activePlaylistTab.value === 'collected') return collectedPlaylists.value;
+    return deepLibrary.value ? userPlaylists.value.filter(list => list !== favorites.value) : userPlaylists.value;
+});
+const mainLinks = computed(() => [
     { path: '/', icon: 'fas fa-home', label: t('shou-ye') },
     { path: '/discover', icon: 'fas fa-compass', label: t('fa-xian') },
-    { path: '/library', icon: 'fas fa-music', label: t('yin-le-ku') }
-];
+    deepLibrary.value
+        ? { path: '/ranking', icon: 'fas fa-chart-bar', label: '排行榜' }
+        : { path: '/library', icon: 'fas fa-music', label: t('yin-le-ku') }
+]);
 
 const updateNavigationStatus = () => {
     canGoBack.value = window.history.length > 1;
