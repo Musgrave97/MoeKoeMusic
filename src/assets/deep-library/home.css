@@ -60,7 +60,7 @@ html.deep-library .dl-home-header .dl-radio button {
 html.deep-library .dl-home-header i { color: var(--dl-accent); }
 html.deep-library .dl-home-header nav > a:hover,
 html.deep-library .dl-radio:has(:hover) {
-    border-color: #a4e6df47;
+    border-color: var(--dl-rim);
     background: var(--dl-active);
 }
 html.deep-library .dl-radio a:hover { color: var(--dl-accent); }
@@ -96,7 +96,7 @@ html.deep-library .dl-home-header ~ .section-title .dl-circle {
     width: 29px;
     height: 29px;
     border-radius: 50%;
-    border: 1px solid #d9ffff30;
+    border: 1px solid #dcecf330;
     color: var(--dl-text);
     font-size: 11px;
 }
@@ -225,7 +225,7 @@ html.deep-library .dl-home-header ~ .playlist-grid .playlist-cover-wrap::after {
     transition: border-color .18s;
 }
 html.deep-library .dl-home-header ~ .playlist-grid .playlist-item:is(:hover, :focus-within) .playlist-cover-wrap::after {
-    border-color: #a4e6df80;
+    border-color: var(--dl-rim-strong);
 }
 html.deep-library .dl-home-header ~ .playlist-grid .playlist-item:hover .playlist-cover { transform: scale(1.025); }
 html.deep-library .dl-home-header ~ .playlist-grid .playlist-info { padding: 10px 1px 2px; }
