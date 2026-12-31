@@ -1,5 +1,5 @@
 <template>
-    <div class="player-container">
+    <div class="player-container" :data-elapsed="formattedCurrentTime" :data-duration="formattedDuration">
         <div class="progress-bar" @mousedown="onProgressDragStart" @click="updateProgressFromEvent"
             @mousemove="updateTimeTooltip" @mouseleave="hideTimeTooltip">
             <div class="progress" :style="{ width: progressWidth + '%' }"></div>
@@ -12,7 +12,9 @@
             </div>
         </div>
         <div class="player-bar">
-            <div class="album-art" @click="toggleLyrics(currentSong.hash, currentTime)">
+            <div class="album-art" role="button" tabindex="0" aria-label="显示歌词"
+                @keydown.enter.prevent="$event.currentTarget.click()" @keydown.space.prevent="$event.currentTarget.click()"
+                @click="toggleLyrics(currentSong.hash, currentTime)">
                 <img v-if="currentSong.img" :src="currentSong.img" alt="Album Art" />
                 <i v-else class="fas fa-music"></i>
                 <span class="album-art-hover-indicator" aria-hidden="true">
@@ -1613,6 +1615,9 @@ const copyLyricsToClipboard = async () => {
 
 // 键盘快捷键
 const handleKeyDown = (event) => {
+    // 操作按钮时空格应触发当前控件，避免同时改变播放状态。
+    if (event.defaultPrevented || event.target?.isContentEditable) return;
+    if (event.code === 'Space' && event.target?.closest?.('button, [role="button"], [role="switch"]')) return;
     const isInputFocused = ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName);
     if (isInputFocused) return;
 
